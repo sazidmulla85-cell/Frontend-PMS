@@ -1,0 +1,10 @@
+{
+  "buildCommand": "npm run build:vercel",
+  "outputDirectory": "dist/frontend-pms/browser",
+  "rewrites": [
+    {
+      "source": "/((?!runtime-config\\.js|favicon\\.ico|.*\\..*).*)",
+      "destination": "/index.html"
+    }
+  ]
+}
