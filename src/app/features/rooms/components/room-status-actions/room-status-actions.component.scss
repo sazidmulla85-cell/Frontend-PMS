@@ -1,0 +1,79 @@
+.room-status-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.2rem;
+  border-radius: 1.2rem;
+  border: 1px solid #dce6ee;
+  background: linear-gradient(180deg, #ffffff 0%, #f7fbff 100%);
+  box-shadow: 0 18px 32px rgba(15, 23, 42, 0.07);
+}
+
+.room-status-actions__summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  color: #446075;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.room-status-actions__summary span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.room-status-actions__summary strong {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.6rem;
+  height: 1.6rem;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background: #1b6ca8;
+  color: #ffffff;
+}
+
+.room-status-actions__controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.room-status-actions__controls button,
+.room-status-actions__controls input {
+  height: 2.35rem;
+  border-radius: 999px;
+}
+
+.room-status-actions__controls button {
+  min-width: 2.35rem;
+  padding: 0 0.95rem;
+  border: 1px solid #cad8e5;
+  background: #ffffff;
+  color: #1f2937;
+  cursor: pointer;
+  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.05);
+}
+
+.room-status-actions__controls button.room-status-actions__ghost {
+  background: #eaf4ff;
+  border-color: #b8d6ef;
+  color: #185f91;
+}
+
+.room-status-actions__controls input {
+  border: 1px solid #cbd5e1;
+  padding: 0 0.9rem;
+  background: #ffffff;
+}
+
+@media (max-width: 1200px) {
+  .room-status-actions {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

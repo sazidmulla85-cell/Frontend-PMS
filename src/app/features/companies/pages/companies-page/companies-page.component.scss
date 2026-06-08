@@ -1,0 +1,164 @@
+.companies-page {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.companies-page__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 1.5rem 1.75rem;
+  border: 1px solid rgba(114, 134, 155, 0.16);
+  border-radius: 1.5rem;
+  background: linear-gradient(135deg, rgba(246, 250, 255, 0.98), rgba(232, 241, 252, 0.92));
+}
+
+.companies-page__eyebrow {
+  margin: 0 0 0.35rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #6b8bb0;
+}
+
+.companies-page__header h2 {
+  margin: 0;
+  font-size: 2rem;
+  color: #1b2838;
+}
+
+.companies-page__header p:last-child {
+  margin: 0.45rem 0 0;
+  max-width: 34rem;
+  color: #5d6f82;
+}
+
+.companies-page__toolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.companies-page__toolbar button,
+.companies-page__form-actions button {
+  border: none;
+  border-radius: 0.9rem;
+  background: linear-gradient(135deg, #3f7ecb, #67a0e2);
+  color: #fff;
+  font-weight: 700;
+  padding: 0.8rem 1.15rem;
+  cursor: pointer;
+}
+
+.companies-page__toolbar input {
+  width: 18rem;
+  border: 1px solid rgba(117, 137, 158, 0.22);
+  border-radius: 0.9rem;
+  padding: 0.8rem 0.95rem;
+  background: #fff;
+}
+
+.companies-page__form {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  padding: 1.35rem 1.5rem;
+  border: 1px solid rgba(114, 134, 155, 0.16);
+  border-radius: 1.35rem;
+  background: #fff;
+  box-shadow: 0 18px 40px rgba(17, 33, 56, 0.08);
+}
+
+.companies-page__form label {
+  display: grid;
+  gap: 0.45rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #31455b;
+}
+
+.companies-page__form input {
+  border: 1px solid rgba(117, 137, 158, 0.22);
+  border-radius: 0.9rem;
+  padding: 0.8rem 0.95rem;
+}
+
+.companies-page__form-field--full,
+.companies-page__form-actions {
+  grid-column: 1 / -1;
+}
+
+.companies-page__table-wrap {
+  overflow: hidden;
+  border: 1px solid rgba(114, 134, 155, 0.16);
+  border-radius: 1.35rem;
+  background: #fff;
+  box-shadow: 0 18px 40px rgba(17, 33, 56, 0.08);
+}
+
+.companies-page__table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.companies-page__table thead {
+  background: #213447;
+  color: #f4f8fc;
+}
+
+.companies-page__table th,
+.companies-page__table td {
+  padding: 1rem 1.1rem;
+  text-align: left;
+  border-bottom: 1px solid rgba(224, 231, 239, 0.9);
+}
+
+.companies-page__table td strong,
+.companies-page__table td small {
+  display: block;
+}
+
+.companies-page__table td small {
+  margin-top: 0.3rem;
+  color: #6a7d92;
+}
+
+.companies-page__feedback {
+  padding: 1rem 1.2rem;
+  border-radius: 1rem;
+  background: rgba(240, 245, 250, 0.9);
+  color: #516578;
+}
+
+.companies-page__feedback--error {
+  background: rgba(255, 235, 235, 0.96);
+  color: #9b3f3f;
+}
+
+@media (max-width: 1024px) {
+  .companies-page__header,
+  .companies-page__toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .companies-page__toolbar input {
+    width: 100%;
+  }
+
+  .companies-page__form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .companies-page__form {
+    grid-template-columns: 1fr;
+  }
+
+  .companies-page__table-wrap {
+    overflow-x: auto;
+  }
+}

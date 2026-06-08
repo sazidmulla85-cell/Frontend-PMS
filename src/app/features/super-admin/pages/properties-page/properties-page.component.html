@@ -1,0 +1,297 @@
+<section class="properties-page" *ngIf="!isLoading && !errorMessage">
+  <div class="portfolio-shell">
+    <div class="portfolio-shell__header">
+      <div>
+        <p>Property Portfolio</p>
+        <h2>Manage owner accounts, room commitments, and module rollout.</h2>
+      </div>
+      <a routerLink="/super-admin/onboarding">Create new property</a>
+    </div>
+
+    <div class="portfolio-stats">
+      <article>
+        <span>Live Properties</span>
+        <strong>{{ properties.length }}</strong>
+      </article>
+      <article>
+        <span>Subscribed Rooms</span>
+        <strong>{{ totalSubscribedRooms }}</strong>
+      </article>
+      <article>
+        <span>Live Rooms</span>
+        <strong>{{ totalLiveRooms }}</strong>
+      </article>
+      <article>
+        <span>Utilization</span>
+        <strong>{{ averageSubscriptionUtilization }}%</strong>
+      </article>
+    </div>
+
+    <div class="portfolio-toolbar">
+      <label>
+        Search property, code, owner, or city
+        <input [(ngModel)]="searchTerm" placeholder="Search property portfolio" />
+      </label>
+
+      <label>
+        Health filter
+        <select [(ngModel)]="statusFilter">
+          <option value="all">All properties</option>
+          <option value="active">Healthy</option>
+          <option value="attention">Needs attention</option>
+          <option value="onboarding">Onboarding</option>
+          <option value="inactive">Inactive</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="property-grid">
+      <article class="property-card" *ngFor="let property of filteredProperties">
+        <div class="property-card__header">
+          <div>
+            <small>{{ property.propertyCode }}</small>
+            <h3>{{ property.propertyName }}</h3>
+            <p>{{ property.city }}, {{ property.state }}</p>
+          </div>
+          <span
+            class="health-pill"
+            [class.health-pill--warning]="property.status !== 'active'"
+            [class.health-pill--inactive]="property.status === 'inactive'"
+          >
+            {{ getHealthLabel(property) }}
+          </span>
+        </div>
+
+        <div class="property-card__status-row">
+          <span [class.property-card__status-pill--inactive]="!property.propertyActive">
+            {{ property.propertyActive ? 'Property Live' : 'Property Inactive' }}
+          </span>
+          <span [class.property-card__status-pill--inactive]="!property.ownerActive">
+            {{ property.ownerActive ? 'Owner Login Live' : 'Owner Login Blocked' }}
+          </span>
+        </div>
+
+        <div class="property-card__owner">
+          <div>
+            <span>Owner</span>
+            <strong>{{ property.ownerName }}</strong>
+          </div>
+          <div>
+            <span>Login ID</span>
+            <strong>{{ property.ownerPhone }}</strong>
+          </div>
+          <div>
+            <span>Email</span>
+            <strong>{{ property.ownerEmail }}</strong>
+          </div>
+        </div>
+
+        <div class="capacity-block">
+          <div class="capacity-block__summary">
+            <strong>{{ property.actualRoomCount }}/{{ property.subscribedRoomCount }} rooms configured</strong>
+            <span>{{ property.monthlyRecurringRevenue | currency: 'INR' : 'symbol' : '1.0-0' }} / month</span>
+          </div>
+          <div class="capacity-bar">
+            <span
+              [style.width.%]="(property.actualRoomCount / property.subscribedRoomCount) * 100"
+            ></span>
+          </div>
+        </div>
+
+        <div class="billing-strip">
+          <div>
+            <span>Plan</span>
+            <strong>{{ property.subscriptionPlan }}</strong>
+          </div>
+          <div>
+            <span>Renewal</span>
+            <strong>{{ property.renewalDate | date: 'dd MMM yyyy' }}</strong>
+          </div>
+          <div>
+            <span>Status</span>
+            <strong>{{ getSubscriptionStatusLabel(property.subscriptionStatus) }}</strong>
+          </div>
+        </div>
+
+        <div class="room-type-list" *ngIf="property.roomTypes.length > 0; else inventoryPending">
+          <div class="room-type-chip" *ngFor="let roomType of property.roomTypes">
+            <strong>{{ roomType.name }}</strong>
+            <span>{{ roomType.roomNumbers.length }} rooms</span>
+          </div>
+        </div>
+        <ng-template #inventoryPending>
+          <div class="inventory-note">
+            Detailed room-type blueprint is available immediately for newly onboarded properties and can be expanded from backend admin APIs later.
+          </div>
+        </ng-template>
+
+        <div class="module-list">
+          <span *ngFor="let module of property.enabledModules">{{ module }}</span>
+        </div>
+
+        <div class="property-card__actions">
+          <button type="button" (click)="openManagePanel(property)">Manage Account</button>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<div class="properties-page__feedback" *ngIf="isLoading">Loading property portfolio from backend...</div>
+<div class="properties-page__feedback properties-page__feedback--error" *ngIf="!isLoading && errorMessage">
+  {{ errorMessage }}
+</div>
+
+<section class="properties-page__panel" *ngIf="selectedProperty as selectedProperty">
+  <div class="manage-shell">
+    <div class="manage-shell__header">
+      <div>
+        <p>Property Management</p>
+        <h3>{{ selectedProperty.propertyName }}</h3>
+        <span>{{ selectedProperty.propertyCode }} • {{ selectedProperty.city }}, {{ selectedProperty.state }}</span>
+      </div>
+      <button type="button" class="ghost" (click)="closeManagePanel()">Close</button>
+    </div>
+
+    <form class="manage-form" (ngSubmit)="savePropertyAccount()">
+      <div class="manage-form__grid">
+        <label>
+          Property name
+          <input [(ngModel)]="editForm.propertyName" name="propertyName" />
+        </label>
+        <label>
+          Property email
+          <input [(ngModel)]="editForm.propertyEmail" name="propertyEmail" type="email" />
+        </label>
+        <label>
+          Property phone
+          <input [(ngModel)]="editForm.propertyPhone" name="propertyPhone" />
+        </label>
+        <label>
+          Owner name
+          <input [(ngModel)]="editForm.ownerFullName" name="ownerFullName" />
+        </label>
+        <label>
+          Owner email
+          <input [(ngModel)]="editForm.ownerEmail" name="ownerEmail" type="email" />
+        </label>
+        <label>
+          Owner phone
+          <input [(ngModel)]="editForm.ownerPhone" name="ownerPhone" />
+        </label>
+        <label>
+          Reset owner password
+          <input [(ngModel)]="editForm.ownerPassword" name="ownerPassword" />
+        </label>
+        <label>
+          City
+          <input [(ngModel)]="editForm.city" name="city" />
+        </label>
+        <label>
+          State
+          <input [(ngModel)]="editForm.state" name="state" />
+        </label>
+        <label>
+          Country
+          <input [(ngModel)]="editForm.country" name="country" />
+        </label>
+        <label>
+          Timezone
+          <input [(ngModel)]="editForm.timezone" name="timezone" />
+        </label>
+        <label>
+          Currency
+          <input [(ngModel)]="editForm.currencyCode" name="currencyCode" />
+        </label>
+        <label>
+          Subscription plan
+          <select [(ngModel)]="editForm.subscriptionPlan" name="subscriptionPlan">
+            <option *ngFor="let plan of planOptions" [value]="plan">{{ plan }}</option>
+          </select>
+        </label>
+        <label>
+          Billing status
+          <select [(ngModel)]="editForm.subscriptionStatus" name="subscriptionStatus">
+            <option *ngFor="let status of subscriptionStatuses" [value]="status">
+              {{ getSubscriptionStatusLabel(status) }}
+            </option>
+          </select>
+        </label>
+        <label>
+          Subscription start
+          <input [(ngModel)]="editForm.subscriptionStartDate" name="subscriptionStartDate" type="date" />
+        </label>
+        <label>
+          Renewal date
+          <input [(ngModel)]="editForm.renewalDate" name="renewalDate" type="date" />
+        </label>
+        <label>
+          Monthly amount
+          <input
+            [(ngModel)]="editForm.monthlySubscriptionAmount"
+            name="monthlySubscriptionAmount"
+            type="number"
+            min="1"
+            step="0.01"
+          />
+        </label>
+        <label>
+          Subscribed room count
+          <input
+            [(ngModel)]="editForm.subscribedRoomCount"
+            name="subscribedRoomCount"
+            type="number"
+            min="1"
+          />
+        </label>
+        <label class="manage-form__toggle">
+          <input [(ngModel)]="editForm.propertyActive" name="propertyActive" type="checkbox" />
+          <span>Property active</span>
+        </label>
+        <label class="manage-form__toggle">
+          <input [(ngModel)]="editForm.ownerActive" name="ownerActive" type="checkbox" />
+          <span>Owner login active</span>
+        </label>
+        <label class="manage-form__toggle">
+          <input [(ngModel)]="editForm.autoRenew" name="autoRenew" type="checkbox" />
+          <span>Auto renew subscription</span>
+        </label>
+      </div>
+
+      <div class="manage-shell__stats">
+        <article>
+          <span>Subscribed Rooms</span>
+          <strong>{{ editForm.subscribedRoomCount }}</strong>
+        </article>
+        <article>
+          <span>Live Rooms</span>
+          <strong>{{ selectedProperty.actualRoomCount }}</strong>
+        </article>
+        <article>
+          <span>Monthly MRR</span>
+          <strong>{{ selectedProperty.monthlyRecurringRevenue | currency: 'INR' : 'symbol' : '1.0-0' }}</strong>
+        </article>
+        <article>
+          <span>Current Health</span>
+          <strong>{{ getHealthLabel(selectedProperty) }}</strong>
+        </article>
+        <article>
+          <span>Renewal Status</span>
+          <strong>{{ getSubscriptionStatusLabel(editForm.subscriptionStatus) }}</strong>
+        </article>
+      </div>
+
+      <p class="properties-page__feedback" *ngIf="successMessage">{{ successMessage }}</p>
+      <p class="properties-page__feedback properties-page__feedback--error" *ngIf="!successMessage && errorMessage">
+        {{ errorMessage }}
+      </p>
+
+      <div class="manage-shell__actions">
+        <button type="button" class="ghost" (click)="closeManagePanel()">Cancel</button>
+        <button type="submit" [disabled]="isSaving">
+          {{ isSaving ? 'Saving Changes...' : 'Save Changes' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</section>

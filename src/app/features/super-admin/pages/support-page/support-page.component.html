@@ -1,0 +1,221 @@
+<section class="support-page" *ngIf="!isLoading && !errorMessage">
+  <div class="support-hero">
+    <div>
+      <p>Support Workspace</p>
+      <h2>Handle onboarding completeness, owner activity, CRM, commercial profile, and communications.</h2>
+    </div>
+    <label>
+      Search properties
+      <input [(ngModel)]="searchTerm" placeholder="Property, owner, code, account manager" />
+    </label>
+  </div>
+
+  <div class="support-layout">
+    <aside class="portfolio-card">
+      <div class="portfolio-item" *ngFor="let property of filteredPortfolio"
+        [class.portfolio-item--active]="selectedPropertyId === property.propertyId"
+        (click)="selectProperty(property.propertyId)">
+        <div>
+          <strong>{{ property.propertyName }}</strong>
+          <span>{{ property.ownerName }} • {{ property.propertyCode }}</span>
+        </div>
+        <small>{{ property.onboardingCompletionPercent }}%</small>
+      </div>
+    </aside>
+
+    <section class="detail-stack" *ngIf="detail && !isDetailLoading">
+      <article class="detail-card">
+        <div class="detail-card__header">
+          <div>
+            <p>Property Support</p>
+            <h3>{{ detail.summary.propertyName }}</h3>
+          </div>
+          <button type="button" (click)="openSupportMode()">Open Read-Only Support Mode</button>
+        </div>
+
+        <div class="feedback success" *ngIf="successMessage">{{ successMessage }}</div>
+        <div class="feedback error" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+        <div class="detail-stats">
+          <div>
+            <strong>{{ detail.summary.onboardingCompletionPercent }}%</strong>
+            <span>Onboarding complete</span>
+          </div>
+          <div>
+            <strong>{{ detail.summary.roomCount }}</strong>
+            <span>Configured rooms</span>
+          </div>
+          <div>
+            <strong>{{ detail.summary.reservationCount }}</strong>
+            <span>Reservations stored</span>
+          </div>
+          <div>
+            <strong>{{ detail.summary.companyCount }}</strong>
+            <span>Companies configured</span>
+          </div>
+          <div>
+            <strong>{{ detail.summary.lastLoginAt ? (detail.summary.lastLoginAt | date: 'dd MMM, hh:mm a') : 'Never' }}</strong>
+            <span>Last owner login</span>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <label>
+            CRM Stage
+            <select [(ngModel)]="editForm.crmStage">
+              <option *ngFor="let stage of crmStages" [value]="stage">{{ stage.replace('_', ' ') }}</option>
+            </select>
+          </label>
+          <label>
+            Account Manager
+            <input [(ngModel)]="editForm.accountManager" />
+          </label>
+          <label class="form-grid__wide">
+            Support Notes
+            <textarea rows="3" [(ngModel)]="editForm.supportNotes"></textarea>
+          </label>
+          <label class="form-grid__wide">
+            Commercial Notes
+            <textarea rows="3" [(ngModel)]="editForm.commercialNotes"></textarea>
+          </label>
+          <label>
+            Legal Name
+            <input [(ngModel)]="editForm.legalName" />
+          </label>
+          <label>
+            GST Number
+            <input [(ngModel)]="editForm.gstNumber" />
+          </label>
+          <label>
+            Billing Email
+            <input [(ngModel)]="editForm.billingEmail" />
+          </label>
+          <label>
+            Billing Phone
+            <input [(ngModel)]="editForm.billingPhone" />
+          </label>
+          <label class="form-grid__wide">
+            Billing Address
+            <textarea rows="2" [(ngModel)]="editForm.billingAddress"></textarea>
+          </label>
+        </div>
+
+        <div class="modules-card">
+          <p>Feature Entitlements</p>
+          <div class="modules-card__list">
+            <label *ngFor="let module of moduleChoices">
+              <input
+                type="checkbox"
+                [checked]="editForm.enabledModules.includes(module)"
+                (change)="toggleModule(module, $any($event.target).checked)"
+              />
+              <span>{{ module }}</span>
+            </label>
+          </div>
+        </div>
+
+        <button class="save-button" type="button" [disabled]="isSaving" (click)="saveSupportProfile()">
+          {{ isSaving ? 'Saving...' : 'Save Support Profile' }}
+        </button>
+      </article>
+
+      <div class="support-panels">
+        <article class="panel">
+          <div class="panel__header">
+            <div>
+              <p>Onboarding Checklist</p>
+              <h3>{{ detail.summary.checklistCompleted }}/{{ detail.summary.checklistTotal }} completed</h3>
+            </div>
+          </div>
+          <div class="checklist">
+            <div *ngFor="let item of detail.onboardingChecklist">
+              <strong>{{ item.startsWith('[Done]') ? 'Done' : 'Pending' }}</strong>
+              <span>{{ item.replace('[Done] ', '').replace('[Pending] ', '') }}</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel__header">
+            <div>
+              <p>Recent Audit</p>
+              <h3>Platform and PMS actions</h3>
+            </div>
+          </div>
+          <div class="timeline">
+            <div *ngFor="let item of detail.recentAudits">
+              <strong>{{ item.module }} • {{ item.action }}</strong>
+              <p>{{ item.description }}</p>
+              <small>{{ item.createdAt | date: 'dd MMM yyyy, hh:mm a' }}</small>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <div class="support-panels">
+        <article class="panel">
+          <div class="panel__header">
+            <div>
+              <p>Communication Log</p>
+              <h3>Owner and billing follow-ups</h3>
+            </div>
+          </div>
+
+          <div class="communication-form">
+            <label>
+              Channel
+              <select [(ngModel)]="communicationForm.channel">
+                <option *ngFor="let channel of communicationChannels" [value]="channel">{{ channel }}</option>
+              </select>
+            </label>
+            <label>
+              Subject
+              <input [(ngModel)]="communicationForm.subject" />
+            </label>
+            <label class="communication-form__wide">
+              Message
+              <textarea rows="3" [(ngModel)]="communicationForm.message"></textarea>
+            </label>
+            <button type="button" [disabled]="isSending" (click)="sendCommunication()">
+              {{ isSending ? 'Sending...' : 'Log Communication' }}
+            </button>
+          </div>
+
+          <div class="timeline">
+            <div *ngFor="let item of detail.communications">
+              <strong>{{ item.channel }} • {{ item.subject }}</strong>
+              <p>{{ item.message }}</p>
+              <small>{{ item.actorName }} • {{ item.createdAt | date: 'dd MMM yyyy, hh:mm a' }}</small>
+            </div>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel__header">
+            <div>
+              <p>Subscription Ledger</p>
+              <h3>Recent platform invoices</h3>
+            </div>
+          </div>
+          <div class="timeline">
+            <div *ngFor="let invoice of detail.invoices">
+              <strong>{{ invoice.invoiceNumber }} • {{ invoice.status }}</strong>
+              <p>
+                {{ invoice.planName }} •
+                {{ invoice.totalAmount | currency: 'INR' : 'symbol' : '1.0-0' }}
+                total •
+                {{ invoice.outstandingAmount | currency: 'INR' : 'symbol' : '1.0-0' }} outstanding
+              </p>
+              <small>Due {{ invoice.dueDate | date: 'dd MMM yyyy' }}</small>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </div>
+</section>
+
+<div class="support-page__feedback" *ngIf="isLoading">Loading support workspace...</div>
+<div class="support-page__feedback support-page__feedback--error" *ngIf="!isLoading && errorMessage">
+  {{ errorMessage }}
+</div>

@@ -1,0 +1,113 @@
+.reservation-table {
+  background: #ffffff;
+  box-shadow: 0 16px 32px rgba(15, 23, 42, 0.08);
+}
+
+.reservation-table__scroll {
+  max-height: calc(100vh - 18rem);
+  overflow: auto;
+}
+
+.reservation-table table {
+  width: 100%;
+  min-width: 1200px;
+  border-collapse: collapse;
+}
+
+.reservation-table th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 1.15rem 0.75rem;
+  background: #37474f;
+  color: #ffffff;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-align: center;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.reservation-table td {
+  padding: 1.2rem 0.75rem;
+  border: 1px solid #e5e7eb;
+  vertical-align: top;
+  color: #1f2937;
+  font-size: 0.95rem;
+}
+
+.reservation-table__booking-id {
+  max-width: 135px;
+  color: #2d81c5;
+  font-weight: 500;
+  line-height: 1.5;
+  word-break: break-word;
+}
+
+.reservation-table__customer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.reservation-table__customer small {
+  color: #4b5563;
+  font-size: 0.95rem;
+}
+
+.reservation-table__number {
+  text-align: center;
+}
+
+.reservation-table__status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 110px;
+  min-height: 2rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.reservation-table__status--checked_out {
+  background: #e2f6e7;
+  color: #22663b;
+}
+
+.reservation-table__status--checked_in {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.reservation-table__status--confirmed {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.reservation-table__status--cancelled {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.reservation-table__actions {
+  display: flex;
+  gap: 0.45rem;
+}
+
+.reservation-table__actions button {
+  min-height: 2rem;
+  min-width: 5rem;
+  border: 1px solid #d1d5db;
+  border-radius: 0.45rem;
+  background: #ffffff;
+  color: #374151;
+  cursor: pointer;
+}
+
+.reservation-table__empty {
+  padding: 2rem;
+  text-align: center;
+  color: #64748b;
+}

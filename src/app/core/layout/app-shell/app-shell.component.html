@@ -1,0 +1,9 @@
+<div class="app-shell" [class.app-shell--super-admin]="isSuperAdmin$ | async">
+  <app-sidebar></app-sidebar>
+  <div class="app-shell__workspace">
+    <app-header></app-header>
+    <main class="app-shell__content">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</div>

@@ -1,0 +1,158 @@
+<section class="super-page" *ngIf="!isLoading && !errorMessage">
+  <div class="hero-card">
+    <div>
+      <p class="hero-card__eyebrow">Super Admin Command Center</p>
+      <h2>Operate every hotel account from one platform workspace.</h2>
+      <p class="hero-card__copy">
+        This layer sits above the hotel owners. You create property accounts,
+        decide subscribed room counts, monitor rollout health, and keep every
+        owner setup aligned with the modules we ship today.
+      </p>
+    </div>
+    <div class="hero-card__actions">
+      <a routerLink="/super-admin/onboarding">Add Property Account</a>
+      <a class="secondary" routerLink="/super-admin/properties">Review Portfolio</a>
+      <a class="secondary" routerLink="/super-admin/billing">Open Billing</a>
+    </div>
+  </div>
+
+  <div class="stat-grid">
+    <article class="stat-card">
+      <span>Active Properties</span>
+      <strong>{{ overview.activePropertyCount }}</strong>
+      <small>{{ overview.hotelOwnerCount }} owner accounts on the platform</small>
+    </article>
+    <article class="stat-card">
+      <span>Subscribed Rooms</span>
+      <strong>{{ overview.subscribedRoomCount }}</strong>
+      <small>{{ overview.liveRoomCount }} rooms configured live in the UI</small>
+    </article>
+    <article class="stat-card">
+      <span>Monthly Revenue</span>
+      <strong>{{ overview.monthlyRecurringRevenue | currency: 'INR' : 'symbol' : '1.0-0' }}</strong>
+      <small>Estimated recurring billing from current subscriptions</small>
+    </article>
+    <article class="stat-card stat-card--alert">
+      <span>Needs Attention</span>
+      <strong>{{ overview.needsAttentionCount }}</strong>
+      <small>Properties with room-count or rollout gaps to review</small>
+    </article>
+    <article class="stat-card stat-card--muted">
+      <span>Inactive Properties</span>
+      <strong>{{ overview.inactivePropertyCount }}</strong>
+      <small>Accounts paused or disabled from the super admin side</small>
+    </article>
+    <article class="stat-card stat-card--warning">
+      <span>Renewal Risk</span>
+      <strong>{{ overview.dueSoonPropertyCount + overview.overduePropertyCount }}</strong>
+      <small>{{ overview.overduePropertyCount }} overdue and {{ overview.dueSoonPropertyCount }} due soon</small>
+    </article>
+  </div>
+
+  <div class="page-grid">
+    <article class="panel">
+      <div class="panel__header">
+        <div>
+          <p class="panel__eyebrow">Portfolio Pulse</p>
+          <h3>Priority properties</h3>
+        </div>
+        <a routerLink="/super-admin/properties">Open all</a>
+      </div>
+
+      <div class="property-list">
+        <div class="property-list__item" *ngFor="let property of topProperties">
+          <div>
+            <strong>{{ property.propertyName }}</strong>
+            <span>{{ property.city }}, {{ property.state }}</span>
+          </div>
+          <div class="property-list__meta">
+            <span class="status-pill" [class.status-pill--warning]="property.status !== 'active'">
+              {{ property.status === 'active' ? 'Healthy' : 'Needs review' }}
+            </span>
+            <small>{{ property.actualRoomCount }}/{{ property.subscribedRoomCount }} rooms</small>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article class="panel">
+      <div class="panel__header">
+        <div>
+          <p class="panel__eyebrow">Rollout Checks</p>
+          <h3>Where super admin attention matters</h3>
+        </div>
+      </div>
+
+      <div class="check-list">
+        <div class="check-list__item">
+          <strong>Owner account provisioning</strong>
+          <p>Phone number or email can act as the owner login identifier later.</p>
+        </div>
+        <div class="check-list__item">
+          <strong>Room count billing</strong>
+          <p>Subscription pricing is driven by the number of rooms you approve for each property.</p>
+        </div>
+        <div class="check-list__item">
+          <strong>Property lifecycle controls</strong>
+          <p>Activate, pause, or restrict owner access without touching hotel operational data.</p>
+        </div>
+        <div class="check-list__item">
+          <strong>Module rollout</strong>
+          <p>Dashboard, stay view, rooms, reservations, and audit logs are tracked per hotel.</p>
+        </div>
+      </div>
+
+      <div class="attention-box" *ngIf="attentionProperties.length > 0">
+        <strong>{{ attentionProperties[0].propertyName }}</strong>
+        <p>
+          {{ attentionProperties[0].subscribedRoomCount - attentionProperties[0].actualRoomCount }}
+          room(s) are still missing from live setup. This is a good candidate for your next support follow-up.
+        </p>
+      </div>
+    </article>
+  </div>
+
+  <article class="panel">
+    <div class="panel__header">
+      <div>
+        <p class="panel__eyebrow">Platform Capabilities</p>
+        <h3>Features the super admin can coordinate</h3>
+      </div>
+    </div>
+
+    <div class="feature-grid">
+      <div class="feature-card" *ngFor="let feature of featureModules">
+        <span>{{ feature.primaryMetric }}</span>
+        <h4>{{ feature.name }}</h4>
+        <p>{{ feature.tagline }}</p>
+        <small>{{ feature.adminControl }}</small>
+      </div>
+    </div>
+  </article>
+
+  <article class="panel">
+    <div class="panel__header">
+      <div>
+        <p class="panel__eyebrow">Recent Platform Activity</p>
+        <h3>Latest actions across the backend and frontend demo space</h3>
+      </div>
+      <a routerLink="/super-admin/activity">Open activity</a>
+    </div>
+
+    <div class="activity-list">
+      <div class="activity-item" *ngFor="let activity of activities | slice: 0 : 4">
+        <div class="activity-item__marker" [class.activity-item__marker--warning]="activity.emphasis === 'warning'"></div>
+        <div>
+          <strong>{{ activity.title }}</strong>
+          <p>{{ activity.description }}</p>
+        </div>
+        <small>{{ activity.createdAt | date: 'dd MMM, hh:mm a' }}</small>
+      </div>
+    </div>
+  </article>
+</section>
+
+<div class="super-page__feedback" *ngIf="isLoading">Loading super admin overview from backend...</div>
+<div class="super-page__feedback super-page__feedback--error" *ngIf="!isLoading && errorMessage">
+  {{ errorMessage }}
+</div>

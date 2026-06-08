@@ -1,0 +1,35 @@
+<article class="room-card" [ngClass]="'room-card--' + room.status">
+  <div class="room-card__top">
+    <div>
+      <strong>{{ room.roomNumber }}</strong>
+      <p *ngIf="room.reservationNumber">{{ room.reservationNumber }}</p>
+    </div>
+    <span class="room-card__indicator">{{ room.indicator }}</span>
+  </div>
+
+  <div class="room-card__status">
+    <span class="room-card__badge" [ngClass]="'room-card__badge--' + room.status">
+      {{ room.status.replace('_', ' ') }}
+    </span>
+    <div class="room-card__housekeeping">
+      <small>{{ room.housekeepingStatus || 'Clean' }}</small>
+      <button
+        *ngIf="room.housekeepingStatus && room.housekeepingStatus.toLowerCase() !== 'clean'"
+        type="button"
+        class="room-card__clean-trigger"
+        (click)="requestClean()"
+        title="Mark room clean"
+      >
+        🧹
+      </button>
+    </div>
+  </div>
+
+  <button class="room-card__guest" type="button" *ngIf="room.guestName" (click)="openGuest()">
+    {{ room.guestName }}
+  </button>
+
+  <div class="room-card__dates" *ngIf="room.checkInDate && room.checkOutDate">
+    {{ room.checkInDate | date: 'dd MMM' }} - {{ room.checkOutDate | date: 'dd MMM' }}
+  </div>
+</article>

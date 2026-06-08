@@ -1,0 +1,203 @@
+.reservation-quick-view {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+}
+
+.reservation-quick-view__backdrop {
+  position: absolute;
+  inset: 0;
+  border: none;
+  background: rgba(9, 18, 32, 0.52);
+}
+
+.reservation-quick-view__panel {
+  position: relative;
+  z-index: 1;
+  width: min(980px, calc(100vw - 3rem));
+  max-height: calc(100vh - 4rem);
+  overflow: auto;
+  border-radius: 1.6rem;
+  background: linear-gradient(180deg, #f8fbff 0%, #eef5fb 100%);
+  box-shadow: 0 30px 80px rgba(9, 18, 32, 0.28);
+}
+
+.reservation-quick-view__hero {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.4rem 1.6rem;
+  color: #fff;
+  background: linear-gradient(135deg, #4d87bd, #5f98cb);
+}
+
+.reservation-quick-view__hero p,
+.reservation-quick-view__hero h3,
+.reservation-quick-view__hero span {
+  margin: 0;
+}
+
+.reservation-quick-view__hero p {
+  margin-bottom: 0.3rem;
+  font-size: 0.74rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+.reservation-quick-view__hero h3 {
+  font-size: 2rem;
+}
+
+.reservation-quick-view__hero button {
+  align-self: flex-start;
+  border: none;
+  border-radius: 0.9rem;
+  padding: 0.7rem 1rem;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  cursor: pointer;
+}
+
+.reservation-quick-view__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 13rem;
+  gap: 1.1rem;
+  padding: 1.4rem 1.6rem 0.75rem;
+}
+
+.reservation-quick-view__meta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem 1rem;
+  padding: 1rem;
+  border-radius: 1.15rem;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgba(137, 160, 182, 0.14);
+}
+
+.reservation-quick-view__meta div {
+  display: grid;
+  gap: 0.18rem;
+}
+
+.reservation-quick-view__meta span {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #688198;
+}
+
+.reservation-quick-view__meta strong {
+  color: #203145;
+}
+
+.reservation-quick-view__actions {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.reservation-quick-view__actions button,
+.reservation-quick-view__inline-form button {
+  border: 1px solid rgba(92, 120, 148, 0.18);
+  border-radius: 0.95rem;
+  padding: 0.8rem 0.95rem;
+  background: #fff;
+  color: #26394d;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.reservation-quick-view__actions button:disabled,
+.reservation-quick-view__inline-form button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.reservation-quick-view__inline-form {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
+  padding: 0 1.6rem 1rem;
+}
+
+.reservation-quick-view__inline-form label {
+  display: grid;
+  gap: 0.38rem;
+  color: #31465d;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.reservation-quick-view__inline-form input,
+.reservation-quick-view__inline-form select {
+  border: 1px solid rgba(117, 137, 158, 0.24);
+  border-radius: 0.85rem;
+  padding: 0.72rem 0.85rem;
+  background: #fff;
+}
+
+.reservation-quick-view__ledger {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  padding: 0 1.6rem 1.5rem;
+}
+
+.reservation-quick-view__ledger > div {
+  padding: 1rem;
+  border-radius: 1.15rem;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgba(137, 160, 182, 0.14);
+}
+
+.reservation-quick-view__ledger h4 {
+  margin: 0 0 0.8rem;
+  color: #213447;
+}
+
+.reservation-quick-view__ledger-item {
+  display: grid;
+  gap: 0.18rem;
+  padding: 0.7rem 0;
+  border-top: 1px solid rgba(226, 233, 240, 0.9);
+}
+
+.reservation-quick-view__ledger-item:first-of-type {
+  border-top: none;
+  padding-top: 0;
+}
+
+.reservation-quick-view__ledger-item span {
+  color: #678096;
+  font-size: 0.86rem;
+}
+
+.reservation-quick-view__feedback {
+  position: relative;
+  z-index: 1;
+  padding: 1rem 1.15rem;
+  border-radius: 1rem;
+  background: #fff;
+  color: #3b5166;
+}
+
+.reservation-quick-view__feedback--error {
+  margin: 0 1.6rem 1.4rem;
+  background: rgba(255, 236, 236, 0.95);
+  color: #9e4343;
+}
+
+@media (max-width: 860px) {
+  .reservation-quick-view__body,
+  .reservation-quick-view__ledger,
+  .reservation-quick-view__inline-form {
+    grid-template-columns: 1fr;
+  }
+
+  .reservation-quick-view__meta {
+    grid-template-columns: 1fr;
+  }
+}

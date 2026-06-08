@@ -1,0 +1,97 @@
+<section class="companies-page">
+  <div class="companies-page__header">
+    <div>
+      <p class="companies-page__eyebrow">Company Ledgers</p>
+      <h2>Billing Partners</h2>
+      <p>Manage corporate bill-to-company accounts and watch outstanding balances from one place.</p>
+    </div>
+
+    <div class="companies-page__toolbar">
+      <button type="button" (click)="toggleCreateForm()">
+        {{ showCreateForm ? 'Close' : 'Add Company' }}
+      </button>
+      <input
+        [(ngModel)]="search"
+        type="search"
+        placeholder="Search company, GST, contact..."
+        (ngModelChange)="applySearch()"
+      />
+    </div>
+  </div>
+
+  <form class="companies-page__form" *ngIf="showCreateForm" (ngSubmit)="createCompany()">
+    <label>
+      Company name
+      <input [(ngModel)]="formModel.name" name="companyName" required />
+    </label>
+    <label>
+      GST / VAT
+      <input [(ngModel)]="formModel.gstVat" name="gstVat" />
+    </label>
+    <label>
+      Contact person
+      <input [(ngModel)]="formModel.contactPerson" name="contactPerson" />
+    </label>
+    <label>
+      Phone
+      <input [(ngModel)]="formModel.phone" name="phone" />
+    </label>
+    <label>
+      Email
+      <input [(ngModel)]="formModel.email" name="email" type="email" />
+    </label>
+    <label>
+      City
+      <input [(ngModel)]="formModel.city" name="city" />
+    </label>
+    <label class="companies-page__form-field companies-page__form-field--full">
+      Billing address
+      <input [(ngModel)]="formModel.billingAddress" name="billingAddress" />
+    </label>
+    <div class="companies-page__form-actions">
+      <button type="submit" [disabled]="isSaving">
+        {{ isSaving ? 'Saving...' : 'Create Ledger' }}
+      </button>
+    </div>
+  </form>
+
+  <div class="companies-page__table-wrap" *ngIf="!isLoading">
+    <table class="companies-page__table" *ngIf="filteredCompanies.length > 0; else emptyState">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>GST / VAT</th>
+          <th>Contact</th>
+          <th>Total Billed</th>
+          <th>Total Outstanding</th>
+          <th>Reservations</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let company of filteredCompanies">
+          <td>
+            <strong>{{ company.name }}</strong>
+            <small>{{ company.city || 'No city' }}</small>
+          </td>
+          <td>{{ company.gstVat || 'Not provided' }}</td>
+          <td>
+            <strong>{{ company.contactPerson || 'No contact' }}</strong>
+            <small>{{ company.phone || company.email || 'No phone or email' }}</small>
+          </td>
+          <td>{{ company.totalBilled | currency: 'INR': 'symbol': '1.0-0' }}</td>
+          <td>{{ company.totalOutstanding | currency: 'INR': 'symbol': '1.0-0' }}</td>
+          <td>{{ company.reservationsCount }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<div class="companies-page__feedback" *ngIf="isLoading">Loading company ledgers...</div>
+<div class="companies-page__feedback companies-page__feedback--error" *ngIf="errorMessage">
+  {{ errorMessage }}
+</div>
+
+<ng-template #emptyState>
+  <div class="companies-page__feedback">No company ledgers found for this property yet.</div>
+</ng-template>

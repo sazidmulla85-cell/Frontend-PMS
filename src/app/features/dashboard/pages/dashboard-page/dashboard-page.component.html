@@ -1,0 +1,292 @@
+<section class="dashboard-page">
+  <div class="dashboard-loading" *ngIf="isLoading">
+    <div class="dashboard-loading__pulse"></div>
+    <p>Loading PMS command center metrics from the backend...</p>
+  </div>
+
+  <div class="dashboard-error" *ngIf="!isLoading && errorMessage">
+    <h2>Dashboard Unavailable</h2>
+    <p>{{ errorMessage }}</p>
+  </div>
+
+  <ng-container *ngIf="!isLoading && dashboard">
+    <section
+      class="subscription-alert"
+      *ngIf="subscriptionAlert as subscriptionAlert"
+      [ngClass]="'subscription-alert--' + subscriptionAlert.tone"
+    >
+      <strong>{{ subscriptionAlert.title }}</strong>
+      <p>{{ subscriptionAlert.message }}</p>
+    </section>
+
+    <section class="dashboard-hero">
+      <div>
+        <p class="dashboard-hero__eyebrow">Hotel Operations Dashboard</p>
+        <h2>{{ dashboard.propertyName }}</h2>
+        <p class="dashboard-hero__copy">
+          Business date {{ dashboard.businessDate | date: 'dd MMM yyyy' }}. This command center now
+          tracks occupancy, ADR, room status, arrivals, collections, and recent operational activity.
+        </p>
+      </div>
+
+      <div class="dashboard-hero__meta">
+        <div>
+          <span>Logged in as</span>
+          <strong>{{ session?.fullName }}</strong>
+        </div>
+        <div>
+          <span>Property code</span>
+          <strong>{{ session?.propertyCode }}</strong>
+        </div>
+        <div>
+          <span>RevPAR Today</span>
+          <strong>{{ formatCurrency(dashboard.revparToday) }}</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="metric-grid">
+      <article class="metric-card" *ngFor="let metric of topMetrics" [ngClass]="'metric-card--' + metric.tone">
+        <span>{{ metric.label }}</span>
+        <strong>{{ metric.value }}</strong>
+        <small>{{ metric.note }}</small>
+      </article>
+    </section>
+
+    <section class="dashboard-layout">
+      <article class="panel panel--wide">
+        <div class="panel__header">
+          <div>
+            <p class="panel__eyebrow">Room Status</p>
+            <h3>Operational inventory by business date</h3>
+          </div>
+          <strong>{{ dashboard.roomStatus.totalRooms }} total rooms</strong>
+        </div>
+
+        <div class="status-grid">
+          <div class="status-card" *ngFor="let item of roomStatusCards" [ngClass]="'status-card--' + item.tone">
+            <span>{{ item.label }}</span>
+            <strong>{{ item.value }}</strong>
+          </div>
+        </div>
+      </article>
+
+      <article class="panel">
+        <div class="panel__header">
+          <div>
+            <p class="panel__eyebrow">Operations Today</p>
+            <h3>Front desk focus</h3>
+          </div>
+        </div>
+
+        <div class="operations-grid">
+          <div class="operations-card" *ngFor="let item of operationsCards">
+            <span>{{ item.label }}</span>
+            <strong>{{ item.value }}</strong>
+            <small>{{ item.helper }}</small>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="dashboard-layout">
+      <article class="panel panel--wide">
+        <div class="panel__header">
+          <div>
+            <p class="panel__eyebrow">Arrival Graph</p>
+            <h3>Next 7 days of expected arrivals</h3>
+          </div>
+        </div>
+
+        <div class="trend-chart">
+          <div class="trend-chart__column" *ngFor="let point of dashboard.arrivalTrend; trackBy: trackByTrend">
+            <span class="trend-chart__value">{{ point.value }}</span>
+            <div class="trend-chart__bar-shell">
+              <div class="trend-chart__bar trend-chart__bar--arrivals" [style.height.%]="(point.value / maxArrivalTrend) * 100"></div>
+            </div>
+            <small>{{ point.label }}</small>
+          </div>
+        </div>
+      </article>
+
+      <article class="panel">
+        <div class="panel__header">
+          <div>
+            <p class="panel__eyebrow">Occupancy Trend</p>
+            <h3>Forward occupancy outlook</h3>
+          </div>
+        </div>
+
+        <div class="trend-list">
+          <div class="trend-list__item" *ngFor="let point of dashboard.occupancyTrend; trackBy: trackByTrend">
+            <div>
+              <strong>{{ point.date | date: 'dd MMM' }}</strong>
+              <span>{{ point.label }}</span>
+            </div>
+            <div class="trend-list__meter">
+              <span [style.width.%]="point.value"></span>
+            </div>
+            <strong>{{ point.value | number: '1.0-1' }}%</strong>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="dashboard-layout">
+      <article class="panel">
+        <div class="panel__header">
+          <div>
+            <p class="panel__eyebrow">Collections</p>
+            <h3>Revenue and payment position</h3>
+          </div>
+        </div>
+
+        <div class="finance-grid">
+          <div class="finance-card">
+            <span>Revenue Today</span>
+            <strong>{{ formatCurrency(dashboard.revenue.revenueToday) }}</strong>
+          </div>
+          <div class="finance-card">
+            <span>Monthly Revenue</span>
+            <strong>{{ formatCurrency(dashboard.revenue.monthlyRevenue) }}</strong>
+          </div>
+          <div class="finance-card finance-card--alert">
+            <span>Outstanding Balance</span>
+            <strong>{{ formatCurrency(dashboard.revenue.outstandingBalance) }}</strong>
+          </div>
+        </div>
+
+        <div class="payment-snapshot">
+          <div><span>Pending</span><strong>{{ dashboard.revenue.pendingPayments }}</strong></div>
+          <div><span>Partial</span><strong>{{ dashboard.revenue.partialPayments }}</strong></div>
+          <div><span>Paid</span><strong>{{ dashboard.revenue.paidReservations }}</strong></div>
+        </div>
+      </article>
+
+      <article class="panel">
+        <div class="panel__header">
+          <div>
+            <p class="panel__eyebrow">Unpaid Reservations</p>
+            <h3>{{ unpaidCount }} bookings need follow-up</h3>
+          </div>
+        </div>
+
+        <div class="movement-list" *ngIf="dashboard.unpaidReservations.length > 0; else noUnpaid">
+          <div class="movement-list__item" *ngFor="let item of dashboard.unpaidReservations; trackBy: trackByReservation">
+            <div>
+              <strong>{{ item.guestName }}</strong>
+              <p>{{ item.reservationNumber }} • Room {{ item.roomNumbers || 'Unassigned' }}</p>
+            </div>
+            <div class="movement-list__aside">
+              <span class="status-tag">{{ item.paymentStatus | titlecase }}</span>
+              <small>{{ formatCurrency(item.balanceAmount) }}</small>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="dashboard-layout">
+      <article class="panel">
+        <div class="panel__header">
+          <div>
+            <p class="panel__eyebrow">Today Arrivals</p>
+            <h3>Guests expected to check in</h3>
+          </div>
+          <strong>{{ dashboard.arrivals.length }}</strong>
+        </div>
+
+        <div class="movement-list" *ngIf="dashboard.arrivals.length > 0; else noArrivals">
+          <div class="movement-list__item" *ngFor="let item of dashboard.arrivals; trackBy: trackByReservation">
+            <div>
+              <strong>{{ item.guestName }}</strong>
+              <p>{{ item.reservationNumber }} • Room {{ item.roomNumbers }}</p>
+            </div>
+            <span>{{ item.status | titlecase }}</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="panel">
+        <div class="panel__header">
+          <div>
+            <p class="panel__eyebrow">Today Departures</p>
+            <h3>Guests expected to check out</h3>
+          </div>
+          <strong>{{ dashboard.departures.length }}</strong>
+        </div>
+
+        <div class="movement-list" *ngIf="dashboard.departures.length > 0; else noDepartures">
+          <div class="movement-list__item" *ngFor="let item of dashboard.departures; trackBy: trackByReservation">
+            <div>
+              <strong>{{ item.guestName }}</strong>
+              <p>{{ item.reservationNumber }} • Room {{ item.roomNumbers }}</p>
+            </div>
+            <span>{{ item.status | titlecase }}</span>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="dashboard-layout">
+      <article class="panel">
+        <div class="panel__header">
+          <div>
+            <p class="panel__eyebrow">Upcoming Reservations</p>
+            <h3>Forward booking pipeline</h3>
+          </div>
+          <strong>{{ dashboard.upcomingReservations.length }}</strong>
+        </div>
+
+        <div class="movement-list" *ngIf="dashboard.upcomingReservations.length > 0; else noUpcoming">
+          <div class="movement-list__item" *ngFor="let item of dashboard.upcomingReservations; trackBy: trackByReservation">
+            <div>
+              <strong>{{ item.guestName }}</strong>
+              <p>{{ item.reservationNumber }} • {{ item.date | date: 'dd MMM yyyy' }}</p>
+            </div>
+            <span>{{ item.roomNumbers || 'Unassigned' }}</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="panel">
+        <div class="panel__header">
+          <div>
+            <p class="panel__eyebrow">Recent Activity</p>
+            <h3>Latest PMS actions</h3>
+          </div>
+        </div>
+
+        <div class="activity-list" *ngIf="dashboard.recentActivity.length > 0; else noActivity">
+          <div class="activity-list__item" *ngFor="let activity of dashboard.recentActivity">
+            <div class="activity-list__meta">
+              <strong>{{ activity.description }}</strong>
+              <span>{{ activity.module }} • {{ activity.action }}</span>
+            </div>
+            <small>{{ activity.actorName }} • {{ activity.createdAt | date: 'dd MMM, hh:mm a' }}</small>
+          </div>
+        </div>
+      </article>
+    </section>
+  </ng-container>
+
+  <ng-template #noArrivals>
+    <div class="empty-state">No arrivals are scheduled for today.</div>
+  </ng-template>
+
+  <ng-template #noDepartures>
+    <div class="empty-state">No departures are scheduled for today.</div>
+  </ng-template>
+
+  <ng-template #noUpcoming>
+    <div class="empty-state">No upcoming reservations in the current booking feed.</div>
+  </ng-template>
+
+  <ng-template #noUnpaid>
+    <div class="empty-state">No pending or partial-payment reservations need attention.</div>
+  </ng-template>
+
+  <ng-template #noActivity>
+    <div class="empty-state">Recent PMS activity will appear here as teams operate the property.</div>
+  </ng-template>
+</section>

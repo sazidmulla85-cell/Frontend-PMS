@@ -1,0 +1,96 @@
+<section class="plans-page" *ngIf="!isLoading && !errorMessage">
+  <div class="plans-hero">
+    <div>
+      <p>Plan Management</p>
+      <h2>Control pricing, room limits, and module entitlements for every SaaS plan.</h2>
+    </div>
+    <span>{{ plans.length }} live plans</span>
+  </div>
+
+  <div class="plans-grid">
+    <article
+      class="plan-card"
+      *ngFor="let plan of plans"
+      [class.plan-card--active]="selectedPlan?.id === plan.id"
+      (click)="openPlan(plan)"
+    >
+      <div class="plan-card__head">
+        <div>
+          <span>{{ plan.code }}</span>
+          <h3>{{ plan.name }}</h3>
+        </div>
+        <small>{{ plan.active ? 'Active' : 'Disabled' }}</small>
+      </div>
+      <strong>{{ plan.baseMonthlyAmount | currency: 'INR' : 'symbol' : '1.0-0' }}</strong>
+      <p>{{ plan.description }}</p>
+      <div class="plan-card__meta">
+        <span>{{ plan.includedRooms }} included rooms</span>
+        <span>{{ plan.perRoomAmount | currency: 'INR' : 'symbol' : '1.0-0' }}/extra room</span>
+      </div>
+      <div class="plan-card__modules">
+        <small *ngFor="let module of plan.modules">{{ module }}</small>
+      </div>
+    </article>
+  </div>
+
+  <article class="editor-card" *ngIf="selectedPlan">
+    <div class="editor-card__header">
+      <div>
+        <p>Plan Editor</p>
+        <h3>{{ selectedPlan.name }}</h3>
+      </div>
+      <button type="button" (click)="savePlan()" [disabled]="isSaving || editForm.modules.length === 0">
+        {{ isSaving ? 'Saving...' : 'Save Plan' }}
+      </button>
+    </div>
+
+    <div class="feedback success" *ngIf="successMessage">{{ successMessage }}</div>
+    <div class="feedback error" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+    <div class="form-grid">
+      <label>
+        Plan Name
+        <input [(ngModel)]="editForm.name" />
+      </label>
+      <label>
+        Included Rooms
+        <input type="number" [(ngModel)]="editForm.includedRooms" />
+      </label>
+      <label>
+        Base Monthly Amount
+        <input type="number" [(ngModel)]="editForm.baseMonthlyAmount" />
+      </label>
+      <label>
+        Per Room Amount
+        <input type="number" [(ngModel)]="editForm.perRoomAmount" />
+      </label>
+      <label class="form-grid__wide">
+        Description
+        <textarea rows="3" [(ngModel)]="editForm.description"></textarea>
+      </label>
+      <label class="toggle">
+        <input type="checkbox" [(ngModel)]="editForm.active" />
+        <span>Plan is active for onboarding and billing</span>
+      </label>
+    </div>
+
+    <div class="module-picker">
+      <p>Enabled Modules</p>
+      <div class="module-picker__list">
+        <label *ngFor="let module of allModules">
+          <input
+            type="checkbox"
+            [checked]="editForm.modules.includes(module)"
+            (change)="toggleModule(module, $any($event.target).checked)"
+          />
+          <span>{{ module }}</span>
+        </label>
+      </div>
+    </div>
+  </article>
+</section>
+
+<div class="plans-page__feedback" *ngIf="isLoading">Loading platform plans...</div>
+<div class="plans-page__feedback plans-page__feedback--error" *ngIf="!isLoading && errorMessage">
+  {{ errorMessage }}
+</div>

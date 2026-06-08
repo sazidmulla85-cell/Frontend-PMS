@@ -1,0 +1,86 @@
+.reservation-filters {
+  padding: 1rem;
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: #ffffff;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+}
+
+.reservation-filters__grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1.15fr 0.85fr auto 1.3fr auto auto;
+  gap: 1rem;
+  align-items: end;
+}
+
+.reservation-filters__field,
+.reservation-filters__checkbox {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.reservation-filters__field span,
+.reservation-filters__checkbox span {
+  font-size: 0.95rem;
+  color: #1f2937;
+}
+
+.reservation-filters__field input,
+.reservation-filters__field select {
+  height: 3.1rem;
+  padding: 0 0.9rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.35rem;
+  background: #ffffff;
+  font-size: 0.95rem;
+}
+
+.reservation-filters__checkbox {
+  flex-direction: row;
+  align-items: center;
+  align-self: center;
+  gap: 0.65rem;
+  padding-top: 1.75rem;
+}
+
+.reservation-filters__checkbox input {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+.reservation-filters__submit button,
+.reservation-filters__side-actions button {
+  height: 3rem;
+  padding: 0 1.1rem;
+  border: 0;
+  border-radius: 0.35rem;
+  background: #4090bf;
+  color: #ffffff;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.reservation-filters__side-actions {
+  display: flex;
+  gap: 0.75rem;
+}
+
+@media (max-width: 1480px) {
+  .reservation-filters__grid {
+    grid-template-columns: repeat(4, minmax(180px, 1fr));
+  }
+
+  .reservation-filters__checkbox {
+    padding-top: 0;
+  }
+
+  .reservation-filters__side-actions {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 900px) {
+  .reservation-filters__grid {
+    grid-template-columns: 1fr;
+  }
+}

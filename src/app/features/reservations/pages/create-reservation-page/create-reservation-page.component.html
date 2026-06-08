@@ -1,0 +1,268 @@
+<section class="new-reservation">
+  <div class="new-reservation__heading">
+    <div>
+      <h2>{{ pageTitle }}</h2>
+      <p *ngIf="workflowMode !== 'standard'">
+        {{ workflowMode.replace('_', ' ') }} workflow is active for this booking.
+      </p>
+    </div>
+
+    <div class="new-reservation__actions">
+      <button
+        *ngFor="let action of topActions"
+        type="button"
+        (click)="handleTopAction(action)"
+      >
+        {{ action }}
+      </button>
+    </div>
+  </div>
+
+  <div class="new-reservation__divider"></div>
+
+  <form class="new-reservation__form" (ngSubmit)="createReservation()">
+    <section class="new-reservation__card">
+      <div class="new-reservation__section-header">
+        <h3>Booking</h3>
+        <strong>Total Amount : {{ calculatedTotalAmount | currency: 'INR': 'symbol': '1.0-0' }}</strong>
+      </div>
+
+      <div class="new-reservation__grid new-reservation__grid--booking">
+        <label>
+          <span>Check-In Date:</span>
+          <input
+            [(ngModel)]="formModel.checkIn"
+            name="checkIn"
+            type="date"
+            (ngModelChange)="syncNights()"
+          />
+        </label>
+        <label>
+          <span>Check-Out Date:</span>
+          <input
+            [(ngModel)]="formModel.checkOut"
+            name="checkOut"
+            type="date"
+            (ngModelChange)="syncNights()"
+          />
+        </label>
+        <label>
+          <span>Nights:</span>
+          <input [(ngModel)]="formModel.nights" name="nights" type="number" readonly />
+        </label>
+        <label>
+          <span>Room Type:</span>
+          <select [(ngModel)]="formModel.roomType" name="roomType" (ngModelChange)="onRoomTypeChange()">
+            <option *ngFor="let roomType of roomTypes" [ngValue]="roomType.name">
+              {{ roomType.name }}
+            </option>
+          </select>
+        </label>
+        <label>
+          <span>Rate Plan:</span>
+          <select [(ngModel)]="formModel.ratePlan" name="ratePlan">
+            <option>EP</option>
+            <option>CP</option>
+            <option>MAP</option>
+          </select>
+        </label>
+        <label>
+          <span>#Guest:</span>
+          <input [(ngModel)]="formModel.guests" name="guests" type="number" />
+        </label>
+        <label>
+          <span>#Rooms:</span>
+          <input
+            [(ngModel)]="formModel.rooms"
+            name="rooms"
+            type="number"
+            min="1"
+            (ngModelChange)="onRoomCountChange()"
+          />
+        </label>
+        <label *ngIf="workflowMode === 'group' || workflowMode === 'multi'">
+          <span>Group Code:</span>
+          <input [(ngModel)]="formModel.groupCode" name="groupCode" type="text" />
+        </label>
+        <label>
+          <span>Booked By:</span>
+          <input [(ngModel)]="formModel.bookedBy" name="bookedBy" type="text" />
+        </label>
+        <label>
+          <span>Business Segment:</span>
+          <select [(ngModel)]="formModel.businessSegment" name="businessSegment">
+            <option>Walk-in</option>
+            <option>Corporate</option>
+            <option>Online</option>
+          </select>
+        </label>
+        <label>
+          <span>Bill To:</span>
+          <select [(ngModel)]="formModel.billTo" name="billTo" (ngModelChange)="onBillToChange()">
+            <option>Guest</option>
+            <option>Company</option>
+          </select>
+        </label>
+        <label>
+          <span>Payment Mode:</span>
+          <select
+            [(ngModel)]="formModel.paymentMode"
+            name="paymentMode"
+            (ngModelChange)="onPaymentModeChange()"
+          >
+            <option *ngFor="let mode of paymentModes" [ngValue]="mode">
+              {{ mode.replace('_', ' ') }}
+            </option>
+          </select>
+        </label>
+        <label *ngIf="isCompanyBilling">
+          <span>Company Ledger:</span>
+          <select [(ngModel)]="formModel.companyId" name="companyId">
+            <option value="">Select company</option>
+            <option *ngFor="let company of companies" [ngValue]="company.companyId">
+              {{ company.name }}
+            </option>
+          </select>
+        </label>
+        <button
+          *ngIf="isCompanyBilling"
+          class="new-reservation__inline-btn"
+          type="button"
+          (click)="openCompanies()"
+        >
+          Manage Companies
+        </button>
+        <label>
+          <span>Per day avg Rate:</span>
+          <input [(ngModel)]="formModel.amount" name="amount" type="number" />
+        </label>
+        <label>
+          <span>Per day avg Tax:</span>
+          <input [(ngModel)]="formModel.tax" name="tax" type="number" />
+        </label>
+        <ng-container *ngFor="let selectedRoom of roomSelections; let index = index">
+          <label>
+            <span>{{ workflowMode === 'out_of_order' ? 'Blocked Room' : 'Room No ' + (index + 1) }}</span>
+            <select [(ngModel)]="roomSelections[index]" [name]="'roomNo' + index">
+              <option value="">
+                {{ workflowMode === 'out_of_order' ? 'Select room' : 'Auto assign later' }}
+              </option>
+              <option *ngFor="let room of availableRoomsForSelectedType" [ngValue]="room.roomNumber">
+                {{ room.roomNumber }}
+              </option>
+            </select>
+          </label>
+        </ng-container>
+        <label class="new-reservation__field--full" *ngIf="workflowMode === 'out_of_order'">
+          <span>Reason:</span>
+          <input [(ngModel)]="formModel.outOfOrderReason" name="outOfOrderReason" type="text" />
+        </label>
+      </div>
+    </section>
+
+    <section class="new-reservation__card">
+      <div class="new-reservation__section-header">
+        <h3>Guest Details</h3>
+      </div>
+
+      <div class="new-reservation__grid">
+        <label>
+          <span>Name:</span>
+          <input [(ngModel)]="formModel.customerName" name="customerName" type="text" required />
+        </label>
+        <label>
+          <span>Email:</span>
+          <input [(ngModel)]="formModel.email" name="email" type="email" />
+        </label>
+        <label>
+          <span>Phone:</span>
+          <input [(ngModel)]="formModel.phone" name="phone" type="text" />
+        </label>
+        <label>
+          <span>Date of Birth:</span>
+          <input [(ngModel)]="formModel.dateOfBirth" name="dateOfBirth" type="date" />
+        </label>
+        <label>
+          <span>Gender:</span>
+          <select [(ngModel)]="formModel.gender" name="gender">
+            <option value="">Select</option>
+            <option>Male</option>
+            <option>Female</option>
+            <option>Other</option>
+          </select>
+        </label>
+        <label>
+          <span>Country:</span>
+          <input [(ngModel)]="formModel.country" name="country" type="text" />
+        </label>
+        <label>
+          <span>State:</span>
+          <input [(ngModel)]="formModel.state" name="state" type="text" />
+        </label>
+        <label>
+          <span>City:</span>
+          <input [(ngModel)]="formModel.city" name="city" type="text" />
+        </label>
+        <label>
+          <span>Zip:</span>
+          <input [(ngModel)]="formModel.zip" name="zip" type="text" />
+        </label>
+        <label class="new-reservation__field--full">
+          <span>Address:</span>
+          <input [(ngModel)]="formModel.address" name="address" type="text" />
+        </label>
+        <label class="new-reservation__field--full">
+          <span>Special Request:</span>
+          <input [(ngModel)]="formModel.specialRequest" name="specialRequest" type="text" />
+        </label>
+        <label>
+          <span>Identity:</span>
+          <input [(ngModel)]="formModel.identity" name="identity" type="text" />
+        </label>
+        <label>
+          <span>ID Detail:</span>
+          <input [(ngModel)]="formModel.idDetail" name="idDetail" type="text" />
+        </label>
+        <label>
+          <span>Document Type:</span>
+          <select [(ngModel)]="selectedDocumentType" name="selectedDocumentType">
+            <option *ngFor="let documentType of documentTypes" [ngValue]="documentType">
+              {{ documentType.replace('_', ' ') }}
+            </option>
+          </select>
+        </label>
+        <label>
+          <span>Upload ID Images:</span>
+          <input type="file" multiple accept="image/*,.pdf" (change)="onDocumentFilesSelected($event)" />
+        </label>
+        <label>
+          <span>Guest Note:</span>
+          <input [(ngModel)]="formModel.customerDetails" name="customerDetails" type="text" />
+        </label>
+        <label class="new-reservation__checkbox">
+          <input [(ngModel)]="formModel.sendPaymentLink" name="sendPaymentLink" type="checkbox" />
+          <span>Send Payment Link</span>
+        </label>
+        <div class="new-reservation__field--full" *ngIf="pendingDocuments.length > 0">
+          <span>Pending Documents:</span>
+          <div class="new-reservation__document-list">
+            <div class="new-reservation__document-item" *ngFor="let document of pendingDocuments; let index = index">
+              <strong>{{ document.documentType.replace('_', ' ') }}</strong>
+              <span>{{ document.file.name }}</span>
+              <button type="button" (click)="removePendingDocument(index)">Remove</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <p class="new-reservation__error" *ngIf="errorMessage">{{ errorMessage }}</p>
+
+    <div class="new-reservation__footer">
+      <button type="button" class="secondary" (click)="handleTopAction('Back')">Cancel</button>
+      <button type="submit" class="primary" [disabled]="isSaving">
+        {{ isSaving ? 'Saving...' : workflowMode === 'out_of_order' ? 'Block Room' : 'Save Reservation' }}
+      </button>
+    </div>
+  </form>
+</section>

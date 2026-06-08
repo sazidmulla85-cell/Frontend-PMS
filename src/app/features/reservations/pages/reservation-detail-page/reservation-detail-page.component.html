@@ -1,0 +1,155 @@
+<section class="reservation-detail" *ngIf="reservation as reservation">
+  <div class="reservation-detail__header">
+    <div>
+      <p>Reservation Detail</p>
+      <h2>{{ reservation.reservationNumber }}</h2>
+      <span>{{ reservation.guestName }} • {{ reservation.source }}</span>
+    </div>
+    <button type="button" (click)="goBack()">Back to Reservations</button>
+  </div>
+
+  <article class="reservation-detail__card reservation-detail__card--actions">
+    <div class="reservation-detail__card-header">
+      <div>
+        <h3>Lifecycle Actions</h3>
+        <p>Operate this stay from booking confirmation through payment collection and departure.</p>
+      </div>
+      <span class="reservation-detail__status-pill" [ngClass]="'reservation-detail__status-pill--' + reservation.status">
+        {{ reservation.status.replace('_', ' ') }}
+      </span>
+    </div>
+
+    <div class="reservation-detail__action-row">
+      <button type="button" (click)="performAction('check-in')" [disabled]="!canCheckIn || isSubmitting">
+        Check In
+      </button>
+      <button type="button" (click)="performAction('check-out')" [disabled]="!canCheckOut || isSubmitting">
+        Check Out
+      </button>
+      <button type="button" class="secondary" (click)="performAction('cancel')" [disabled]="!canCancel || isSubmitting">
+        Cancel Booking
+      </button>
+      <button type="button" class="secondary" (click)="performAction('no-show')" [disabled]="!canMarkNoShow || isSubmitting">
+        Mark No Show
+      </button>
+      <button type="button" class="secondary" (click)="togglePaymentForm()" [disabled]="isSubmitting">
+        {{ showPaymentForm ? 'Close Payment' : 'Add Payment' }}
+      </button>
+    </div>
+
+    <form class="reservation-detail__payment-form" *ngIf="showPaymentForm" (ngSubmit)="submitPayment()">
+      <label>
+        Amount
+        <input [(ngModel)]="paymentForm.amount" name="paymentAmount" type="number" min="1" step="0.01" />
+      </label>
+      <label>
+        Method
+        <select [(ngModel)]="paymentForm.paymentMethod" name="paymentMethod">
+          <option *ngFor="let method of paymentMethods" [ngValue]="method">
+            {{ method.replace('_', ' ') }}
+          </option>
+        </select>
+      </label>
+      <label>
+        Reference Number
+        <input [(ngModel)]="paymentForm.referenceNumber" name="referenceNumber" />
+      </label>
+      <label>
+        Notes
+        <input [(ngModel)]="paymentForm.notes" name="paymentNotes" />
+      </label>
+      <button type="submit" [disabled]="isSubmitting">Record Payment</button>
+    </form>
+  </article>
+
+  <div class="reservation-detail__grid">
+    <article class="reservation-detail__card">
+      <h3>Stay</h3>
+      <div class="reservation-detail__meta">
+        <div><span>Check In</span><strong>{{ reservation.checkIn | date: 'dd MMM yyyy' }}</strong></div>
+        <div><span>Check Out</span><strong>{{ reservation.checkOut | date: 'dd MMM yyyy' }}</strong></div>
+        <div><span>Nights</span><strong>{{ reservation.nights }}</strong></div>
+        <div><span>Rooms</span><strong>{{ reservation.roomNumbers.join(', ') }}</strong></div>
+        <div><span>Status</span><strong>{{ reservation.status.replace('_', ' ') }}</strong></div>
+        <div><span>Payment Status</span><strong>{{ reservation.paymentStatus }}</strong></div>
+      </div>
+    </article>
+
+    <article class="reservation-detail__card">
+      <h3>Guest</h3>
+      <div class="reservation-detail__meta">
+        <div><span>Name</span><strong>{{ reservation.guestName }}</strong></div>
+        <div><span>Phone</span><strong>{{ reservation.guestPhone }}</strong></div>
+        <div><span>Email</span><strong>{{ reservation.guestEmail || 'Not provided' }}</strong></div>
+        <div><span>Adults</span><strong>{{ reservation.adults }}</strong></div>
+        <div><span>Children</span><strong>{{ reservation.children }}</strong></div>
+        <div><span>Meal Plan</span><strong>{{ reservation.mealPlan || 'NA' }}</strong></div>
+      </div>
+    </article>
+  </div>
+
+  <article class="reservation-detail__card">
+    <h3>Financials</h3>
+    <div class="reservation-detail__meta reservation-detail__meta--financial">
+      <div><span>Room Amount</span><strong>{{ reservation.roomAmount | currency: 'INR': 'symbol': '1.0-0' }}</strong></div>
+      <div><span>Tax</span><strong>{{ reservation.taxAmount | currency: 'INR': 'symbol': '1.0-0' }}</strong></div>
+      <div><span>Discount</span><strong>{{ reservation.discountAmount | currency: 'INR': 'symbol': '1.0-0' }}</strong></div>
+      <div><span>Total</span><strong>{{ reservation.totalAmount | currency: 'INR': 'symbol': '1.0-0' }}</strong></div>
+      <div><span>Paid</span><strong>{{ reservation.paidAmount | currency: 'INR': 'symbol': '1.0-0' }}</strong></div>
+      <div><span>Balance</span><strong>{{ reservation.balanceAmount | currency: 'INR': 'symbol': '1.0-0' }}</strong></div>
+      <div><span>Rate Plan</span><strong>{{ reservation.ratePlan || 'NA' }}</strong></div>
+    </div>
+  </article>
+
+  <article class="reservation-detail__card">
+    <h3>Payments</h3>
+    <div class="reservation-detail__payments" *ngIf="reservation.payments.length > 0; else noPayments">
+      <div class="reservation-detail__payment" *ngFor="let payment of reservation.payments">
+        <strong>{{ payment.amount | currency: 'INR': 'symbol': '1.0-0' }}</strong>
+        <span>{{ payment.paymentMethod }} • {{ payment.status }}</span>
+        <small>{{ payment.paymentDate | date: 'dd MMM yyyy, hh:mm a' }}</small>
+      </div>
+    </div>
+  </article>
+
+  <article class="reservation-detail__card">
+    <h3>Guest Documents</h3>
+    <form class="reservation-detail__payment-form" (ngSubmit)="submitDocument()">
+      <label>
+        Document Type
+        <select [(ngModel)]="documentForm.documentType" name="documentType">
+          <option *ngFor="let documentType of documentTypes" [ngValue]="documentType">
+            {{ documentType.replace('_', ' ') }}
+          </option>
+        </select>
+      </label>
+      <label>
+        Upload File
+        <input type="file" accept="image/*,.pdf" (change)="onDocumentSelected($event)" />
+      </label>
+      <button type="submit" [disabled]="isSubmitting || !selectedDocumentFile">Upload Document</button>
+    </form>
+
+    <div class="reservation-detail__payments" *ngIf="reservation.documents.length > 0; else noDocuments">
+      <div class="reservation-detail__payment" *ngFor="let document of reservation.documents">
+        <strong>{{ document.documentType.replace('_', ' ') }}</strong>
+        <span>{{ document.fileName }}</span>
+        <small>{{ document.uploadedAt | date: 'dd MMM yyyy, hh:mm a' }}</small>
+        <button type="button" (click)="openDocument(document.downloadUrl)">Open</button>
+      </div>
+    </div>
+  </article>
+</section>
+
+<div class="reservation-detail__feedback" *ngIf="isLoading">Loading reservation lifecycle...</div>
+<div class="reservation-detail__feedback reservation-detail__feedback--error" *ngIf="errorMessage">
+  {{ errorMessage }}
+</div>
+
+<ng-template #noPayments>
+  <div class="reservation-detail__feedback">No payments have been recorded yet.</div>
+</ng-template>
+
+<ng-template #noDocuments>
+  <div class="reservation-detail__feedback">No guest documents uploaded yet.</div>
+</ng-template>

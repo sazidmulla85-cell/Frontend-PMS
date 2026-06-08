@@ -1,0 +1,247 @@
+.onboarding-page {
+  display: grid;
+  gap: 1.4rem;
+  padding: 1.5rem;
+}
+
+.page-intro,
+.form-panel,
+.support-card {
+  border-radius: 1.35rem;
+  border: 1px solid #d9e5ea;
+  background: #ffffff;
+  box-shadow: 0 18px 34px rgba(23, 45, 60, 0.08);
+}
+
+.page-intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.5rem;
+  background:
+    radial-gradient(circle at top right, rgba(77, 149, 182, 0.17), transparent 26%),
+    #ffffff;
+}
+
+.page-intro p,
+.page-intro h2,
+.page-intro__summary span,
+.page-intro__summary small {
+  margin: 0;
+}
+
+.page-intro p,
+.support-card > span {
+  margin-bottom: 0.35rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #5d7a8b;
+}
+
+.page-intro__summary {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 14rem;
+  padding: 1rem 1.1rem;
+  border-radius: 1rem;
+  background: #f3f8fa;
+}
+
+.page-intro__summary strong {
+  font-size: 2rem;
+  color: #14303e;
+}
+
+.page-intro__summary small {
+  color: #607889;
+}
+
+.onboarding-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(20rem, 0.85fr);
+  gap: 1.4rem;
+}
+
+.onboarding-form,
+.support-panel,
+.feature-stack {
+  display: grid;
+  gap: 1rem;
+}
+
+.form-panel {
+  padding: 1.35rem;
+}
+
+.form-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.form-panel__header h3,
+.form-panel__header p,
+.support-card h3,
+.support-card p,
+.feature-stack p {
+  margin: 0;
+}
+
+.form-panel__header p,
+.feature-stack p,
+.support-card p {
+  color: #607789;
+  line-height: 1.6;
+}
+
+.form-panel__header button,
+.form-actions button,
+.ghost-button {
+  min-height: 2.8rem;
+  border-radius: 0.95rem;
+  padding: 0 1rem;
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.form-panel__header button,
+.form-actions button {
+  background: #153b50;
+  color: #ffffff;
+}
+
+.form-actions button[disabled] {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.field-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.field-grid--triple {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-bottom: 1rem;
+}
+
+.field-grid--quad {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.field-grid--wide {
+  grid-template-columns: minmax(11rem, 0.5fr) minmax(0, 1fr) auto;
+  margin-top: 1rem;
+}
+
+.field-grid__grow {
+  grid-column: auto;
+}
+
+.room-type-editor {
+  padding: 1rem;
+  border-radius: 1rem;
+  background: #f7fafc;
+  border: 1px solid #dce7eb;
+}
+
+label {
+  display: grid;
+  gap: 0.5rem;
+  color: #4b6578;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+input {
+  min-height: 3rem;
+  border-radius: 0.9rem;
+  border: 1px solid #cedde4;
+  padding: 0 0.95rem;
+  background: #ffffff;
+}
+
+.ghost-button {
+  align-self: end;
+  border: 1px solid #ccdbe2;
+  background: #ffffff;
+  color: #335668;
+}
+
+.error-message {
+  margin: 0;
+  padding: 0.95rem 1rem;
+  border-radius: 0.95rem;
+  background: #fff0db;
+  color: #8c5200;
+  font-weight: 600;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.support-card {
+  padding: 1.3rem;
+}
+
+.support-card__metric {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.9rem 0;
+  border-top: 1px solid #e2ebef;
+}
+
+.support-card__metric strong {
+  font-size: 1.7rem;
+  color: #14303e;
+}
+
+.support-card__metric small {
+  color: #607789;
+}
+
+.feature-stack {
+  gap: 0.9rem;
+  margin-top: 1rem;
+}
+
+.feature-stack strong {
+  display: block;
+  margin-bottom: 0.25rem;
+  color: #17313f;
+}
+
+.support-card--success {
+  background: linear-gradient(180deg, #f3fbf7 0%, #ffffff 100%);
+}
+
+@media (max-width: 1200px) {
+  .onboarding-grid,
+  .field-grid,
+  .field-grid--triple,
+  .field-grid--quad,
+  .field-grid--wide {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .onboarding-page {
+    padding: 1rem;
+  }
+
+  .page-intro,
+  .form-panel__header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

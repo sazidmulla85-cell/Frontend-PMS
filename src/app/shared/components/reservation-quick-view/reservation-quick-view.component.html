@@ -1,0 +1,113 @@
+<div class="reservation-quick-view" *ngIf="open">
+  <button class="reservation-quick-view__backdrop" type="button" (click)="closePanel()"></button>
+
+  <aside class="reservation-quick-view__panel" *ngIf="reservation as reservation">
+    <header class="reservation-quick-view__hero">
+      <div>
+        <p>Stay detail</p>
+        <h3>{{ reservation.guestName }}</h3>
+        <span>{{ reservation.reservationNumber }} • {{ reservation.status.replace('_', ' ') }}</span>
+      </div>
+      <button type="button" (click)="closePanel()">Close</button>
+    </header>
+
+    <div class="reservation-quick-view__body">
+      <section class="reservation-quick-view__meta">
+        <div><span>Checkin</span><strong>{{ reservation.checkIn | date: 'dd MMM yy' }}</strong></div>
+        <div><span>Checkout</span><strong>{{ reservation.checkOut | date: 'dd MMM yy' }}</strong></div>
+        <div><span>Booking ID</span><strong>{{ reservation.reservationNumber }}</strong></div>
+        <div><span>Booking Date</span><strong>{{ reservation.bookingDate | date: 'dd MMM yy, hh:mm a' }}</strong></div>
+        <div><span>Source</span><strong>{{ reservation.source }}</strong></div>
+        <div><span>Room Type</span><strong>{{ reservation.roomAssignments.length ? reservation.roomAssignments[0].roomTypeName : 'Unassigned' }}</strong></div>
+        <div><span>Room Number</span><strong>{{ reservation.roomNumbers.join(', ') }}</strong></div>
+        <div><span>No. of Guest</span><strong>{{ reservation.adults + reservation.children }}</strong></div>
+        <div><span>Meal Plan</span><strong>{{ reservation.mealPlan || 'EP' }}</strong></div>
+        <div><span>Payment Mode</span><strong>{{ reservation.paymentMethod.replace('_', ' ') }}</strong></div>
+        <div><span>Bill To</span><strong>{{ reservation.companyName || reservation.guestName }}</strong></div>
+        <div><span>Amount</span><strong>{{ reservation.totalAmount | currency: 'INR': 'symbol': '1.0-0' }}</strong></div>
+        <div><span>Balance</span><strong>{{ reservation.balanceAmount | currency: 'INR': 'symbol': '1.0-0' }}</strong></div>
+      </section>
+
+      <section class="reservation-quick-view__actions">
+        <button type="button" (click)="openReservationDetail()">Edit</button>
+        <button type="button" (click)="downloadInvoice()">Invoice</button>
+        <button type="button" (click)="toggleChargeForm()">Add Service</button>
+        <button type="button" (click)="togglePaymentForm()">Add Payment</button>
+        <button type="button" (click)="performAction('check-in')" [disabled]="!canCheckIn || isSubmitting">Check in</button>
+        <button type="button" (click)="performAction('check-out')" [disabled]="!canCheckOut || isSubmitting">Checkout</button>
+        <button type="button" (click)="performAction('undo-check-in')" [disabled]="!canUndoCheckIn || isSubmitting">Undo Check in</button>
+        <button type="button" (click)="toggleExchangeForm()">Exchange Room</button>
+      </section>
+    </div>
+
+    <form class="reservation-quick-view__inline-form" *ngIf="showPaymentForm" (ngSubmit)="submitPayment()">
+      <label>
+        Amount
+        <input [(ngModel)]="paymentForm.amount" name="quickPaymentAmount" type="number" min="1" step="0.01" />
+      </label>
+      <label>
+        Method
+        <select [(ngModel)]="paymentForm.paymentMethod" name="quickPaymentMethod">
+          <option *ngFor="let method of paymentMethods" [ngValue]="method">{{ method.replace('_', ' ') }}</option>
+        </select>
+      </label>
+      <label>
+        Reference
+        <input [(ngModel)]="paymentForm.referenceNumber" name="quickPaymentReference" />
+      </label>
+      <button type="submit" [disabled]="isSubmitting">Save Payment</button>
+    </form>
+
+    <form class="reservation-quick-view__inline-form" *ngIf="showChargeForm" (ngSubmit)="submitCharge()">
+      <label>
+        Service
+        <input [(ngModel)]="chargeForm.description" name="quickChargeDescription" />
+      </label>
+      <label>
+        Amount
+        <input [(ngModel)]="chargeForm.amount" name="quickChargeAmount" type="number" min="1" step="0.01" />
+      </label>
+      <button type="submit" [disabled]="isSubmitting">Add Charge</button>
+    </form>
+
+    <form class="reservation-quick-view__inline-form" *ngIf="showExchangeForm" (ngSubmit)="submitExchange()">
+      <label>
+        New Room
+        <select [(ngModel)]="exchangeForm.roomId" name="quickExchangeRoom">
+          <option *ngFor="let room of availableRooms" [ngValue]="room.roomId">
+            {{ room.roomNumber }}
+          </option>
+        </select>
+      </label>
+      <label>
+        Note
+        <input [(ngModel)]="exchangeForm.notes" name="quickExchangeNote" />
+      </label>
+      <button type="submit" [disabled]="isSubmitting || availableRooms.length === 0">Exchange</button>
+    </form>
+
+    <section class="reservation-quick-view__ledger">
+      <div>
+        <h4>Payments</h4>
+        <div class="reservation-quick-view__ledger-item" *ngFor="let payment of reservation.payments">
+          <strong>{{ payment.amount | currency: 'INR': 'symbol': '1.0-0' }}</strong>
+          <span>{{ payment.paymentMethod }} • {{ payment.paymentDate | date: 'dd MMM, hh:mm a' }}</span>
+        </div>
+      </div>
+
+      <div>
+        <h4>Services</h4>
+        <div class="reservation-quick-view__ledger-item" *ngFor="let charge of reservation.charges">
+          <strong>{{ charge.amount | currency: 'INR': 'symbol': '1.0-0' }}</strong>
+          <span>{{ charge.description }} • {{ charge.chargeDate | date: 'dd MMM, hh:mm a' }}</span>
+        </div>
+      </div>
+    </section>
+
+    <p class="reservation-quick-view__feedback reservation-quick-view__feedback--error" *ngIf="errorMessage">
+      {{ errorMessage }}
+    </p>
+  </aside>
+
+  <div class="reservation-quick-view__feedback" *ngIf="isLoading">Loading stay detail...</div>
+</div>

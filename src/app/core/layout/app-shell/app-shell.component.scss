@@ -1,0 +1,29 @@
+.app-shell {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  min-height: 100vh;
+  background: #f8fafc;
+}
+
+.app-shell--super-admin {
+  background:
+    radial-gradient(circle at top left, rgba(60, 125, 167, 0.08), transparent 22rem),
+    #f4f7fb;
+}
+
+.app-shell__workspace {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.app-shell__content {
+  flex: 1;
+  padding: 1.5rem 2rem 2rem;
+}
+
+@media (max-width: 960px) {
+  .app-shell {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,45 @@
+<section class="rooms-view" *ngIf="roomsViewData as roomsViewData">
+  <div class="rooms-view__hero">
+    <div>
+      <h2>Rooms Control Workspace</h2>
+      <p class="rooms-view__subcopy">
+        Track assigned, in-house, checking-out, maintenance, and out-of-order rooms by business date.
+      </p>
+    </div>
+
+    <div class="rooms-view__legend">
+      <span><i class="dot dot--assigned"></i>Assigned</span>
+      <span><i class="dot dot--checked-in"></i>Checked-in</span>
+      <span><i class="dot dot--checking-out"></i>Checking out</span>
+      <span><i class="dot dot--maintenance"></i>Maintenance</span>
+      <span><i class="dot dot--out-of-order"></i>Out Of Order</span>
+    </div>
+  </div>
+
+  <app-room-status-actions
+    [summary]="roomsViewData.summary"
+    [businessDate]="roomsViewData.businessDate"
+    (businessDateChange)="updateBusinessDate($event)"
+    (navigateDate)="navigate($event)"
+    (jumpToToday)="jumpToToday()"
+  ></app-room-status-actions>
+
+  <div class="rooms-view__groups">
+    <app-room-group
+      *ngFor="let roomType of roomsViewData.roomTypes"
+      [roomType]="roomType"
+      (guestClick)="openReservationQuickView($event)"
+      (cleanRequested)="markRoomClean($event)"
+    ></app-room-group>
+  </div>
+</section>
+
+<div class="rooms-view__feedback" *ngIf="isLoading">Loading rooms workspace from backend...</div>
+<div class="rooms-view__feedback" *ngIf="!isLoading && errorMessage">{{ errorMessage }}</div>
+
+<app-reservation-quick-view
+  [open]="selectedReservationId !== null"
+  [reservationId]="selectedReservationId"
+  (close)="closeQuickView()"
+  (updated)="refreshCurrentView()"
+></app-reservation-quick-view>

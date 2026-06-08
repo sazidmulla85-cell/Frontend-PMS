@@ -1,0 +1,78 @@
+<section class="audit-logs" *ngIf="!isLoading && !errorMessage">
+  <div class="audit-logs__hero">
+    <div>
+      <p class="audit-logs__eyebrow">Property Operations</p>
+      <h2>Audit Logs Workspace</h2>
+      <p class="audit-logs__subcopy">
+        Review operational actions across reservations, rooms, admin changes, and authentication events.
+      </p>
+    </div>
+
+    <div class="audit-logs__stats">
+      <div>
+        <span>Total Events</span>
+        <strong>{{ logs.length }}</strong>
+      </div>
+      <div>
+        <span>Last 24 Hours</span>
+        <strong>{{ recentCount }}</strong>
+      </div>
+      <div>
+        <span>Visible</span>
+        <strong>{{ filteredLogs.length }}</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="audit-logs__filters">
+    <input
+      [(ngModel)]="search"
+      type="text"
+      placeholder="Search actor, entity, or activity"
+      (ngModelChange)="applyFilters()"
+    />
+
+    <select [(ngModel)]="moduleFilter" (ngModelChange)="applyFilters()">
+      <option *ngFor="let module of modules" [ngValue]="module">{{ module }}</option>
+    </select>
+
+    <select [(ngModel)]="actionFilter" (ngModelChange)="applyFilters()">
+      <option *ngFor="let action of actions" [ngValue]="action">{{ action }}</option>
+    </select>
+  </div>
+
+  <div class="audit-logs__table-wrap">
+    <table class="audit-logs__table">
+      <thead>
+        <tr>
+          <th>Timestamp</th>
+          <th>Module</th>
+          <th>Action</th>
+          <th>Entity</th>
+          <th>Actor</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let log of filteredLogs">
+          <td>{{ log.createdAt | date: 'dd MMM yyyy, hh:mm a' }}</td>
+          <td><span class="audit-logs__chip">{{ log.module }}</span></td>
+          <td>{{ log.action }}</td>
+          <td>{{ log.entityType }} #{{ log.entityId }}</td>
+          <td>{{ log.actorName }}</td>
+          <td>{{ log.description }}</td>
+        </tr>
+
+        <tr *ngIf="filteredLogs.length === 0">
+          <td colspan="6" class="audit-logs__empty">No audit events matched the selected filters.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<div class="audit-logs__feedback" *ngIf="isLoading">Loading audit logs from backend...</div>
+<div class="audit-logs__feedback audit-logs__feedback--error" *ngIf="!isLoading && errorMessage">
+  {{ errorMessage }}
+</div>

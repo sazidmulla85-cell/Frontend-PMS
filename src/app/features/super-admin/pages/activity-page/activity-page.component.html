@@ -1,0 +1,84 @@
+<section class="activity-page" *ngIf="!isLoading && !errorMessage">
+  <div class="activity-hero">
+    <div>
+      <p>Platform Activity</p>
+      <h2>Track what changed, what needs follow-up, and which modules are active.</h2>
+    </div>
+    <div class="activity-hero__stats">
+      <div>
+        <strong>{{ activities.length }}</strong>
+        <span>activity events</span>
+      </div>
+      <div>
+        <strong>{{ activeModuleCount }}</strong>
+        <span>platform modules tracked</span>
+      </div>
+      <div>
+        <strong>{{ attentionCount }}</strong>
+        <span>properties needing intervention</span>
+      </div>
+      <div>
+        <strong>{{ renewalRiskCount }}</strong>
+        <span>billing accounts at risk</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="activity-layout">
+    <article class="timeline-card">
+      <div class="timeline-card__header">
+        <div>
+          <p>Recent timeline</p>
+          <h3>Operational and admin-level events</h3>
+        </div>
+      </div>
+
+      <div class="timeline-item" *ngFor="let activity of activities">
+        <div
+          class="timeline-item__dot"
+          [class.timeline-item__dot--warning]="activity.emphasis === 'warning'"
+        ></div>
+        <div class="timeline-item__body">
+          <div class="timeline-item__headline">
+            <strong>{{ activity.title }}</strong>
+            <span>{{ activity.module }}</span>
+          </div>
+          <p>{{ activity.description }}</p>
+          <small>{{ activity.actorName }} • {{ activity.createdAt | date: 'dd MMM yyyy, hh:mm a' }}</small>
+        </div>
+      </div>
+    </article>
+
+    <aside class="sidebar-stack">
+      <article class="sidebar-card">
+        <p>Platform focus</p>
+        <h3>Current module coverage</h3>
+        <div class="module-coverage">
+          <div *ngFor="let feature of features">
+            <strong>{{ feature.name }}</strong>
+            <span>{{ feature.primaryMetric }}</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="sidebar-card">
+        <p>Support follow-up</p>
+        <h3>Properties to check next</h3>
+        <div class="property-watch">
+          <div *ngFor="let property of properties">
+            <strong>{{ property.propertyName }}</strong>
+            <span>
+              {{ property.actualRoomCount }}/{{ property.subscribedRoomCount }} rooms live
+              • {{ property.subscriptionStatus.replace('_', ' ').toLowerCase() }}
+            </span>
+          </div>
+        </div>
+      </article>
+    </aside>
+  </div>
+</section>
+
+<div class="activity-page__feedback" *ngIf="isLoading">Loading platform activity from backend...</div>
+<div class="activity-page__feedback activity-page__feedback--error" *ngIf="!isLoading && errorMessage">
+  {{ errorMessage }}
+</div>

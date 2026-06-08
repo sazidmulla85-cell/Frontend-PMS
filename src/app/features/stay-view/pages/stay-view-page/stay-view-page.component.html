@@ -1,0 +1,179 @@
+<section class="stay-view" *ngIf="viewModel as viewModel">
+  <div class="stay-view__hero">
+    <div class="stay-view__heading">
+      <h2>Stay View Workspace</h2>
+      <p class="stay-view__subcopy">
+        Run the daily rooming calendar, inspect in-house stays, and jump straight into new reservations from one board.
+      </p>
+    </div>
+
+    <div class="stay-view__summary" aria-label="Stay summary">
+      <span class="stay-view__summary-item">
+        Guests :
+        <b>{{ viewModel.summary.guests }}</b>
+      </span>
+      <span class="stay-view__summary-item">
+        Occupied :
+        <b>{{ viewModel.summary.occupied }}</b>
+      </span>
+      <span class="stay-view__summary-item">
+        Available :
+        <b>{{ viewModel.summary.available }}</b>
+      </span>
+      <span class="stay-view__summary-item">
+        Complimentary :
+        <b>{{ viewModel.summary.complimentary }}</b>
+      </span>
+      <span class="stay-view__summary-item">
+        Maintenance :
+        <b>{{ viewModel.summary.maintenance }}</b>
+      </span>
+    </div>
+  </div>
+
+  <div class="stay-view__toolbar">
+    <div class="stay-view__legend">
+      <span class="stay-view__legend-item" *ngFor="let item of viewModel.legend">
+        <i class="stay-view__legend-dot" [ngClass]="'stay-view__legend-dot--' + item.key"></i>
+        {{ item.label }}
+      </span>
+    </div>
+
+    <div class="stay-view__controls">
+      <button class="stay-view__control-btn stay-view__control-btn--ghost" type="button" (click)="jumpToToday()">
+        Today
+      </button>
+      <button class="stay-view__control-btn" type="button" (click)="navigate(-1)" aria-label="Previous day">
+        &#8249;
+      </button>
+      <label class="stay-view__date-picker">
+        <input
+          type="date"
+          [value]="viewModel.focusDate"
+          (change)="updateFocusDate($any($event.target).value)"
+        />
+      </label>
+      <button class="stay-view__control-btn" type="button" (click)="navigate(1)" aria-label="Next day">
+        &#8250;
+      </button>
+      <button
+        class="stay-view__create-btn"
+        type="button"
+        (click)="createReservation()"
+        aria-label="Create reservation"
+      >
+        +
+      </button>
+    </div>
+  </div>
+
+  <div class="stay-view__board">
+    <div class="stay-view__board-scroll">
+      <div class="stay-view__header">
+        <div class="stay-view__corner">Rooms</div>
+        <div
+          class="stay-view__header-cell"
+          *ngFor="let date of viewModel.dates; trackBy: trackByDate"
+          [class.stay-view__header-cell--focus]="date.isFocusDate"
+        >
+          <span>{{ date.dayLabel }} {{ date.monthLabel }}</span>
+          <strong>{{ date.dayName }}</strong>
+        </div>
+      </div>
+
+      <ng-container *ngFor="let group of viewModel.roomGroups; trackBy: trackByGroup">
+        <div class="stay-view__group-summary">
+          <button class="stay-view__group-label" type="button" (click)="toggleGroup(group.name)">
+            <span class="stay-view__group-name">{{ group.name }}</span>
+            <b class="stay-view__group-toggle">{{ group.collapsed ? '+' : '^' }}</b>
+          </button>
+
+          <div
+            class="stay-view__group-count"
+            *ngFor="let available of group.dailyAvailability; let index = index; trackBy: trackByIndex"
+            [class.stay-view__group-count--focus]="viewModel.dates[index].isFocusDate"
+          >
+            {{ available }}
+          </div>
+        </div>
+
+        <ng-container *ngIf="!group.collapsed">
+          <div class="stay-view__room-row" *ngFor="let room of group.rooms; trackBy: trackByRoom">
+            <div class="stay-view__room-cell">
+              <div class="stay-view__room-meta">
+                <strong>{{ room.roomNumber }}</strong>
+                <span>{{ room.indicator }}</span>
+              </div>
+              <button
+                *ngIf="room.housekeepingStatus !== 'CLEAN'"
+                class="stay-view__clean-trigger"
+                type="button"
+                (click)="markRoomClean(room)"
+                title="Mark room clean"
+              >
+                🧹
+              </button>
+            </div>
+
+            <div class="stay-view__timeline">
+              <div
+                class="stay-view__timeline-cell"
+                *ngFor="let date of viewModel.dates; trackBy: trackByDate"
+                [class.stay-view__timeline-cell--focus]="date.isFocusDate"
+              ></div>
+
+              <div
+                class="stay-view__room-state"
+                *ngIf="room.state !== 'available' && room.bookings.length === 0"
+                [ngClass]="'stay-view__room-state--' + room.state"
+              >
+                {{ getRoomStateLabel(room.state) }}
+              </div>
+
+              <div
+                class="stay-view__booking"
+                *ngFor="let booking of room.bookings; trackBy: trackByBooking"
+                [ngClass]="[
+                  'stay-view__booking--' + booking.status,
+                  booking.startInsetDays === 0.5 ? 'stay-view__booking--half-start' : '',
+                  booking.endInsetDays === 0.5 ? 'stay-view__booking--half-end' : ''
+                ]"
+                [style.grid-column]="booking.startColumn + ' / span ' + booking.span"
+                [attr.title]="getBookingTitle(booking)"
+                (click)="openBooking(booking)"
+              >
+                <span class="stay-view__booking-edge" *ngIf="booking.startsBeforeRange">&lsaquo;</span>
+                <span class="stay-view__booking-name">{{ booking.guestName }}</span>
+                <span class="stay-view__booking-meta">{{ booking.guests }}G</span>
+                <span class="stay-view__booking-edge" *ngIf="booking.endsAfterRange">&rsaquo;</span>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+      </ng-container>
+
+      <div class="stay-view__footer">
+        <div class="stay-view__footer-label">Available Rooms</div>
+        <div
+          class="stay-view__footer-count"
+          *ngFor="let total of viewModel.footerAvailability; let index = index; trackBy: trackByIndex"
+          [class.stay-view__footer-count--focus]="viewModel.dates[index].isFocusDate"
+        >
+          {{ total }}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="stay-view__feedback" *ngIf="isLoading">Loading stay view from backend...</div>
+<div class="stay-view__feedback stay-view__feedback--error" *ngIf="!isLoading && errorMessage">
+  {{ errorMessage }}
+</div>
+
+<app-reservation-quick-view
+  [open]="selectedReservationId !== null"
+  [reservationId]="selectedReservationId"
+  (close)="closeQuickView()"
+  (updated)="refreshCurrentView()"
+></app-reservation-quick-view>

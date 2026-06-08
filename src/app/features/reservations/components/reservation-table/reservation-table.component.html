@@ -1,0 +1,64 @@
+<section class="reservation-table">
+  <div class="reservation-table__scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>Reservation</th>
+          <th>Guest Name</th>
+          <th>CheckIn</th>
+          <th>CheckOut</th>
+          <th>Room Numbers</th>
+          <th>Source</th>
+          <th>Rooms</th>
+          <th>Nights</th>
+          <th>Amount</th>
+          <th>Payment Status</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let reservation of reservations">
+          <td class="reservation-table__booking-id">{{ reservation.reservationNumber }}</td>
+          <td>
+            <div class="reservation-table__customer">
+              <span>{{ reservation.guestName }}</span>
+            </div>
+          </td>
+          <td>{{ reservation.checkIn | date: 'MMM d, yy' }}</td>
+          <td>{{ reservation.checkOut | date: 'MMM d, yy' }}</td>
+          <td>{{ reservation.roomNumbers.join(', ') || 'Unassigned' }}</td>
+          <td>{{ reservation.source }}</td>
+          <td class="reservation-table__number">{{ reservation.rooms }}</td>
+          <td class="reservation-table__number">{{ reservation.nights }}</td>
+          <td class="reservation-table__number">
+            {{ reservation.amount | currency: 'INR': 'symbol': '1.2-2' }}
+          </td>
+          <td>{{ reservation.paymentStatus }}</td>
+          <td>
+            <span
+              class="reservation-table__status"
+              [ngClass]="'reservation-table__status--' + reservation.status"
+            >
+              {{ reservation.status.replace('_', ' ') }}
+            </span>
+          </td>
+          <td>
+            <div class="reservation-table__actions">
+              <button type="button" (click)="viewReservation.emit(reservation.reservationId)">
+                View
+              </button>
+            </div>
+          </td>
+        </tr>
+
+        <tr *ngIf="reservations.length === 0">
+          <td class="reservation-table__empty" colspan="12">
+            No reservations matched the selected filters.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>

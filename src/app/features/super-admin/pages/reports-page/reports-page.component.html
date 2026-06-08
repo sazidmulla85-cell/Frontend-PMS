@@ -1,0 +1,101 @@
+<section class="reports-page" *ngIf="!isLoading && !errorMessage">
+  <div class="reports-hero">
+    <div>
+      <p>Platform Reports</p>
+      <h2>Read revenue, renewal, churn, CRM, and owner-access signals across the portfolio.</h2>
+    </div>
+  </div>
+
+  <div class="report-grid">
+    <article>
+      <span>Total Properties</span>
+      <strong>{{ report.totalProperties }}</strong>
+      <small>{{ report.activeProperties }} active customers</small>
+    </article>
+    <article>
+      <span>Platform MRR</span>
+      <strong>{{ report.platformMrr | currency: 'INR' : 'symbol' : '1.0-0' }}</strong>
+      <small>Current contracted monthly revenue</small>
+    </article>
+    <article>
+      <span>Collected This Month</span>
+      <strong>{{ report.collectedThisMonth | currency: 'INR' : 'symbol' : '1.0-0' }}</strong>
+      <small>{{ report.outstandingInvoiced | currency: 'INR' : 'symbol' : '1.0-0' }} still outstanding</small>
+    </article>
+    <article>
+      <span>Renewal Risk</span>
+      <strong>{{ report.dueSoonProperties + report.overdueProperties + report.suspendedProperties }}</strong>
+      <small>{{ report.overdueProperties }} overdue • {{ report.suspendedProperties }} suspended</small>
+    </article>
+    <article>
+      <span>No Recent Login</span>
+      <strong>{{ report.noRecentLoginCount }}</strong>
+      <small>Properties needing proactive support follow-up</small>
+    </article>
+    <article>
+      <span>Churned Accounts</span>
+      <strong>{{ report.churnedProperties }}</strong>
+      <small>CRM stage marked as churned</small>
+    </article>
+  </div>
+
+  <div class="report-layout">
+    <article class="panel">
+      <div class="panel__header">
+        <div>
+          <p>CRM Stage Mix</p>
+          <h3>Sales and lifecycle visibility</h3>
+        </div>
+      </div>
+      <div class="breakdown-list">
+        <div *ngFor="let item of report.crmBreakdown">
+          <strong>{{ item.label }}</strong>
+          <span>{{ item.value }}</span>
+        </div>
+      </div>
+    </article>
+
+    <article class="panel">
+      <div class="panel__header">
+        <div>
+          <p>Plan Mix</p>
+          <h3>Portfolio packaging overview</h3>
+        </div>
+      </div>
+      <div class="breakdown-list">
+        <div *ngFor="let item of report.planBreakdown">
+          <strong>{{ item.label }}</strong>
+          <span>{{ item.value }}</span>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <article class="panel">
+    <div class="panel__header">
+      <div>
+        <p>Billing Pulse</p>
+        <h3>Invoice collection state</h3>
+      </div>
+    </div>
+    <div class="invoice-metrics">
+      <div>
+        <strong>{{ report.pendingInvoices }}</strong>
+        <span>Pending invoices</span>
+      </div>
+      <div>
+        <strong>{{ report.partialInvoices }}</strong>
+        <span>Partial invoices</span>
+      </div>
+      <div>
+        <strong>{{ report.paidInvoices }}</strong>
+        <span>Paid invoices</span>
+      </div>
+    </div>
+  </article>
+</section>
+
+<div class="reports-page__feedback" *ngIf="isLoading">Loading platform reporting...</div>
+<div class="reports-page__feedback reports-page__feedback--error" *ngIf="!isLoading && errorMessage">
+  {{ errorMessage }}
+</div>

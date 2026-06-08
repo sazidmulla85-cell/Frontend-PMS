@@ -1,0 +1,28 @@
+<aside class="sidebar" [class.sidebar--super-admin]="isSuperAdmin">
+  <div class="sidebar__brand">
+    <span class="sidebar__logo">HM</span>
+    <div>
+      <h2>{{ brandTitle }}</h2>
+      <p>{{ brandSubtitle }}</p>
+    </div>
+  </div>
+
+  <nav class="sidebar__nav">
+    <a
+      *ngFor="let item of navItems"
+      [routerLink]="item.link"
+      routerLinkActive="active"
+      [routerLinkActiveOptions]="{ exact: item.link === '/dashboard' || item.link === '/super-admin/overview' }"
+    >
+      {{ item.label }}
+    </a>
+  </nav>
+
+  <div class="sidebar__footer" *ngIf="session">
+    <div class="sidebar__user">
+      <strong>{{ session.fullName }}</strong>
+      <span>{{ isSuperAdmin ? 'Super Admin' : session.propertyCode }}</span>
+    </div>
+    <button type="button" (click)="logout()">Logout</button>
+  </div>
+</aside>

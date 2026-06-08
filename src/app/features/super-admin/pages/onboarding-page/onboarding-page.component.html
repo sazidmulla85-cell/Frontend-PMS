@@ -1,0 +1,220 @@
+<section class="onboarding-page">
+  <div class="page-intro">
+    <div>
+      <p>Owner Onboarding</p>
+      <h2>Create hotel accounts the same way the backend admin service expects them.</h2>
+    </div>
+    <div class="page-intro__summary">
+      <span>Subscribed rooms</span>
+      <strong>{{ form.subscribedRoomCount }}</strong>
+      <small>{{ estimatedRevenue | currency: 'INR' : 'symbol' : '1.0-0' }} projected monthly billing</small>
+    </div>
+  </div>
+
+  <div class="onboarding-grid">
+    <form class="onboarding-form" (ngSubmit)="submit()">
+      <section class="form-panel">
+        <div class="form-panel__header">
+          <h3>Owner & Property Setup</h3>
+          <p>Super admin creates the owner account, room subscription, and starting inventory blueprint.</p>
+        </div>
+
+        <div class="field-grid field-grid--triple">
+          <label>
+            Organization name
+            <input [(ngModel)]="form.organizationName" name="organizationName" />
+          </label>
+          <label>
+            Legal name
+            <input [(ngModel)]="form.legalName" name="legalName" />
+          </label>
+          <label>
+            Property code
+            <input [(ngModel)]="form.propertyCode" name="propertyCode" maxlength="6" />
+          </label>
+        </div>
+
+        <div class="field-grid field-grid--triple">
+          <label>
+            Owner full name
+            <input [(ngModel)]="form.ownerFullName" name="ownerFullName" />
+          </label>
+          <label>
+            Owner email
+            <input [(ngModel)]="form.ownerEmail" name="ownerEmail" type="email" />
+          </label>
+          <label>
+            Owner phone
+            <input [(ngModel)]="form.ownerPhone" name="ownerPhone" />
+          </label>
+        </div>
+
+        <div class="field-grid field-grid--triple">
+          <label>
+            Temporary password
+            <input [(ngModel)]="form.ownerPassword" name="ownerPassword" />
+          </label>
+          <label>
+            Property name
+            <input [(ngModel)]="form.propertyName" name="propertyName" />
+          </label>
+          <label>
+            Property email
+            <input [(ngModel)]="form.propertyEmail" name="propertyEmail" type="email" />
+          </label>
+        </div>
+
+        <div class="field-grid field-grid--triple">
+          <label>
+            Property phone
+            <input [(ngModel)]="form.propertyPhone" name="propertyPhone" />
+          </label>
+          <label>
+            City
+            <input [(ngModel)]="form.city" name="city" />
+          </label>
+          <label>
+            State
+            <input [(ngModel)]="form.state" name="state" />
+          </label>
+        </div>
+
+        <div class="field-grid field-grid--triple">
+          <label>
+            Country
+            <input [(ngModel)]="form.country" name="country" />
+          </label>
+          <label>
+            Timezone
+            <input [(ngModel)]="form.timezone" name="timezone" />
+          </label>
+          <label>
+            Currency
+            <input [(ngModel)]="form.currencyCode" name="currencyCode" />
+          </label>
+        </div>
+
+        <div class="field-grid">
+          <label>
+            Subscribed room count
+            <input
+              [(ngModel)]="form.subscribedRoomCount"
+              name="subscribedRoomCount"
+              type="number"
+              min="1"
+            />
+          </label>
+        </div>
+      </section>
+
+      <section class="form-panel">
+        <div class="form-panel__header">
+          <h3>Room Type Blueprint</h3>
+          <button type="button" (click)="addRoomType()">Add room type</button>
+        </div>
+
+        <div class="room-type-editor" *ngFor="let roomType of roomTypes; let index = index">
+          <div class="field-grid field-grid--quad">
+            <label>
+              Name
+              <input [(ngModel)]="roomType.name" [name]="'roomTypeName' + index" />
+            </label>
+            <label>
+              Code
+              <input [(ngModel)]="roomType.code" [name]="'roomTypeCode' + index" />
+            </label>
+            <label>
+              Base occupancy
+              <input
+                [(ngModel)]="roomType.baseOccupancy"
+                [name]="'roomTypeBaseOccupancy' + index"
+                type="number"
+                min="1"
+              />
+            </label>
+            <label>
+              Max occupancy
+              <input
+                [(ngModel)]="roomType.maxOccupancy"
+                [name]="'roomTypeMaxOccupancy' + index"
+                type="number"
+                min="1"
+              />
+            </label>
+          </div>
+
+          <div class="field-grid field-grid--wide">
+            <label>
+              Base rate
+              <input
+                [(ngModel)]="roomType.baseRate"
+                [name]="'roomTypeBaseRate' + index"
+                type="number"
+                min="0"
+              />
+            </label>
+            <label class="field-grid__grow">
+              Room numbers
+              <input
+                [(ngModel)]="roomType.roomNumbers"
+                [name]="'roomTypeRoomNumbers' + index"
+                placeholder="101, 102, 103"
+              />
+            </label>
+            <button type="button" class="ghost-button" (click)="removeRoomType(index)">
+              Remove
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <p class="error-message" *ngIf="errorMessage">{{ errorMessage }}</p>
+
+      <div class="form-actions">
+        <button type="submit" [disabled]="isSaving">
+          {{ isSaving ? 'Creating Property Account...' : 'Create Property Account' }}
+        </button>
+      </div>
+    </form>
+
+    <aside class="support-panel">
+      <article class="support-card">
+        <span>Commercial Snapshot</span>
+        <h3>Billing follows the room count you approve.</h3>
+        <div class="support-card__metric">
+          <strong>{{ form.subscribedRoomCount }}</strong>
+          <small>contracted rooms</small>
+        </div>
+        <div class="support-card__metric">
+          <strong>{{ draftedRoomCount }}</strong>
+          <small>rooms mapped in the setup blueprint</small>
+        </div>
+        <div class="support-card__metric">
+          <strong>{{ estimatedRevenue | currency: 'INR' : 'symbol' : '1.0-0' }}</strong>
+          <small>estimated recurring monthly value</small>
+        </div>
+      </article>
+
+      <article class="support-card">
+        <span>Modules Enabled</span>
+        <h3>What the owner gets immediately</h3>
+        <div class="feature-stack">
+          <div *ngFor="let feature of features | slice: 0 : 5">
+            <strong>{{ feature.name }}</strong>
+            <p>{{ feature.tagline }}</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="support-card support-card--success" *ngIf="createdProperty">
+        <span>Account Created</span>
+        <h3>{{ createdProperty.propertyName }} is now in the portfolio.</h3>
+        <p>
+          Owner login can start with <strong>{{ createdProperty.ownerPhone }}</strong>
+          or <strong>{{ createdProperty.ownerEmail }}</strong>. Property code:
+          <strong>{{ createdProperty.propertyCode }}</strong>.
+        </p>
+      </article>
+    </aside>
+  </div>
+</section>

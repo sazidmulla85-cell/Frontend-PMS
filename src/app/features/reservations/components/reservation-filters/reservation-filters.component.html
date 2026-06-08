@@ -1,0 +1,41 @@
+<section class="reservation-filters">
+  <div class="reservation-filters__grid">
+    <label class="reservation-filters__field">
+      <span>From Date:</span>
+      <input [(ngModel)]="filters.fromDate" type="date" />
+    </label>
+
+    <label class="reservation-filters__field">
+      <span>To Date:</span>
+      <input [(ngModel)]="filters.toDate" type="date" />
+    </label>
+
+    <label class="reservation-filters__field reservation-filters__field--compact">
+      <span>Filter Options:</span>
+      <select [(ngModel)]="filters.filterBy">
+        <option *ngFor="let option of filterOptions" [ngValue]="option.value">
+          {{ option.label }}
+        </option>
+      </select>
+    </label>
+
+    <div class="reservation-filters__submit">
+      <button type="button" (click)="apply.emit()">Submit</button>
+    </div>
+
+    <label class="reservation-filters__field reservation-filters__field--search">
+      <span>Search:</span>
+      <input [(ngModel)]="filters.search" type="text" />
+    </label>
+
+    <label class="reservation-filters__checkbox">
+      <input [(ngModel)]="filters.showCancelled" type="checkbox" />
+      <span>Cancelled bookings</span>
+    </label>
+
+    <div class="reservation-filters__side-actions">
+      <button type="button" (click)="download.emit()">Download</button>
+      <button type="button" (click)="upload.emit()">Upload</button>
+    </div>
+  </div>
+</section>

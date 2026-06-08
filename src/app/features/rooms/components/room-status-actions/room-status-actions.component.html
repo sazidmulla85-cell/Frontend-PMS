@@ -1,0 +1,24 @@
+<section class="room-status-actions">
+  <div class="room-status-actions__summary">
+    <span>Guests : <strong>{{ summary.guests }}</strong></span>
+    <span>Assigned : <strong>{{ summary.assigned }}</strong></span>
+    <span>Checked-in : <strong>{{ summary.checkedIn }}</strong></span>
+    <span>Checking out : <strong>{{ summary.checkingOut }}</strong></span>
+    <span>Available : <strong>{{ summary.available }}</strong></span>
+    <span>Out Of Order : <strong>{{ summary.outOfOrder }}</strong></span>
+    <span>Maintenance : <strong>{{ summary.maintenance }}</strong></span>
+  </div>
+
+  <div class="room-status-actions__controls">
+    <button type="button" class="room-status-actions__ghost" (click)="jumpToToday.emit()">
+      Today
+    </button>
+    <button type="button" (click)="navigateDate.emit(-1)" aria-label="Previous day">&#10094;</button>
+    <input
+      [(ngModel)]="businessDate"
+      type="date"
+      (ngModelChange)="businessDateChange.emit($event)"
+    />
+    <button type="button" (click)="navigateDate.emit(1)" aria-label="Next day">&#10095;</button>
+  </div>
+</section>

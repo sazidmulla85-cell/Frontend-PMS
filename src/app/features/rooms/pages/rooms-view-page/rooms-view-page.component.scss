@@ -1,0 +1,94 @@
+.rooms-view {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.rooms-view__hero {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: flex-start;
+  padding: 1.35rem 1.5rem;
+  border-radius: 1.6rem;
+  background:
+    radial-gradient(circle at top right, rgba(76, 148, 201, 0.18), transparent 32%),
+    linear-gradient(180deg, #ffffff 0%, #f5fbff 100%);
+  border: 1px solid #dde8f0;
+  box-shadow: 0 22px 40px rgba(15, 23, 42, 0.07);
+}
+
+.rooms-view__eyebrow {
+  margin: 0 0 0.45rem;
+  color: #5f87a0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.rooms-view__hero h2 {
+  margin: 0;
+  font-size: 2.2rem;
+  font-weight: 600;
+  color: #17212b;
+}
+
+.rooms-view__subcopy {
+  max-width: 42rem;
+  margin: 0.55rem 0 0;
+  color: #597184;
+  line-height: 1.6;
+}
+
+.rooms-view__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-self: center;
+  color: #475569;
+  font-size: 0.85rem;
+}
+
+.rooms-view__legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.dot {
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 999px;
+  display: inline-block;
+}
+
+.dot--assigned { background: #f5a1a7; }
+.dot--checked-in { background: #6bcf63; }
+.dot--checking-out { background: #d1433a; }
+.dot--maintenance { background: #7a7a7a; }
+.dot--out-of-order { background: #d7a53e; }
+
+.rooms-view__groups {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.rooms-view__feedback {
+  padding: 1rem 1.2rem;
+  border-radius: 0.8rem;
+  background: #fff6ea;
+  border: 1px solid #ead7b0;
+  color: #8b5d07;
+}
+
+@media (max-width: 1100px) {
+  .rooms-view__hero {
+    flex-direction: column;
+  }
+
+  .rooms-view__legend {
+    align-self: flex-start;
+  }
+}

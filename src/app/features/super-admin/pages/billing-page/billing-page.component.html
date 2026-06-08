@@ -1,0 +1,223 @@
+<section class="billing-page" *ngIf="!isLoading && !errorMessage">
+  <div class="billing-hero">
+    <div>
+      <p>Subscription Billing</p>
+      <h2>Track renewals, suspension risk, and recurring revenue by property.</h2>
+    </div>
+    <a routerLink="/super-admin/properties">Open property controls</a>
+  </div>
+
+  <div class="billing-stats">
+    <article>
+      <span>Monthly Recurring Revenue</span>
+      <strong>{{ overview.monthlyRecurringRevenue | currency: 'INR' : 'symbol' : '1.0-0' }}</strong>
+      <small>Current contracted platform billing</small>
+    </article>
+    <article>
+      <span>Due Soon</span>
+      <strong>{{ overview.dueSoonPropertyCount }}</strong>
+      <small>Properties approaching renewal</small>
+    </article>
+    <article>
+      <span>Overdue</span>
+      <strong>{{ overview.overduePropertyCount }}</strong>
+      <small>Accounts at immediate revenue risk</small>
+    </article>
+    <article>
+      <span>Suspended</span>
+      <strong>{{ suspendedCount }}</strong>
+      <small>Properties currently paused</small>
+    </article>
+    <article>
+      <span>Protected MRR</span>
+      <strong>{{ collectedMrr | currency: 'INR' : 'symbol' : '1.0-0' }}</strong>
+      <small>{{ atRiskMrr | currency: 'INR' : 'symbol' : '1.0-0' }} at risk</small>
+    </article>
+  </div>
+
+  <div class="billing-toolbar">
+    <label>
+      Search portfolio
+      <input [(ngModel)]="searchTerm" placeholder="Search property, owner, plan, or status" />
+    </label>
+
+    <label>
+      Billing status
+      <select [(ngModel)]="statusFilter">
+        <option value="all">All accounts</option>
+        <option value="TRIAL">Trial</option>
+        <option value="ACTIVE">Active</option>
+        <option value="DUE_SOON">Due soon</option>
+        <option value="OVERDUE">Overdue</option>
+        <option value="SUSPENDED">Suspended</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="billing-form-grid">
+    <article class="billing-form-card" *ngIf="invoicePropertyId !== null">
+      <div class="billing-form-card__header">
+        <div>
+          <p>Create Invoice</p>
+          <h3>{{ selectedInvoicePropertyName }}</h3>
+        </div>
+        <button type="button" (click)="createInvoice()">Create</button>
+      </div>
+      <div class="billing-form-card__body">
+        <label>
+          Billing Month
+          <input type="date" [(ngModel)]="invoiceForm.billingMonth" />
+        </label>
+        <label>
+          Due Date
+          <input type="date" [(ngModel)]="invoiceForm.dueDate" />
+        </label>
+        <label>
+          Total Amount
+          <input type="number" [(ngModel)]="invoiceForm.totalAmount" />
+        </label>
+        <label class="billing-form-card__wide">
+          Notes
+          <textarea rows="2" [(ngModel)]="invoiceForm.notes"></textarea>
+        </label>
+      </div>
+    </article>
+
+    <article class="billing-form-card" *ngIf="paymentInvoiceId !== null">
+      <div class="billing-form-card__header">
+        <div>
+          <p>Record Payment</p>
+          <h3>{{ selectedPaymentInvoiceNumber }}</h3>
+        </div>
+        <button type="button" (click)="recordPayment()">Record</button>
+      </div>
+      <div class="billing-form-card__body">
+        <label>
+          Amount
+          <input type="number" [(ngModel)]="paymentForm.amount" />
+        </label>
+        <label>
+          Payment Method
+          <input [(ngModel)]="paymentForm.paymentMethod" />
+        </label>
+        <label class="billing-form-card__wide">
+          Reference Number
+          <input [(ngModel)]="paymentForm.referenceNumber" />
+        </label>
+      </div>
+    </article>
+  </div>
+
+  <div class="billing-page__feedback" *ngIf="successMessage">{{ successMessage }}</div>
+  <div class="billing-page__feedback billing-page__feedback--error" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </div>
+
+  <div class="billing-table">
+    <div class="billing-table__head">
+      <span>Property</span>
+      <span>Plan</span>
+      <span>Status</span>
+      <span>Renewal</span>
+      <span>Auto Renew</span>
+      <span>Monthly Amount</span>
+      <span>Actions</span>
+    </div>
+
+    <div class="billing-table__row" *ngFor="let property of filteredProperties">
+      <div>
+        <strong>{{ property.propertyName }}</strong>
+        <small>{{ property.ownerName }} • {{ property.propertyCode }}</small>
+      </div>
+      <span>{{ property.subscriptionPlan }}</span>
+      <span
+        class="status-chip"
+        [class.status-chip--warning]="property.subscriptionStatus === 'DUE_SOON'"
+        [class.status-chip--danger]="property.subscriptionStatus === 'OVERDUE'"
+        [class.status-chip--muted]="property.subscriptionStatus === 'SUSPENDED'"
+      >
+        {{ getStatusLabel(property.subscriptionStatus) }}
+      </span>
+      <span>{{ property.renewalDate | date: 'dd MMM yyyy' }}</span>
+      <span>{{ property.autoRenew ? 'On' : 'Off' }}</span>
+      <strong>{{ property.monthlyRecurringRevenue | currency: 'INR' : 'symbol' : '1.0-0' }}</strong>
+      <div class="billing-actions">
+        <button
+          type="button"
+          class="billing-actions__button billing-actions__button--ghost"
+          [disabled]="isActionLoading(property.propertyId)"
+          (click)="openInvoiceForm(property)"
+        >
+          Invoice
+        </button>
+        <button
+          type="button"
+          class="billing-actions__button"
+          [disabled]="isActionLoading(property.propertyId)"
+          (click)="renew(property)"
+        >
+          {{ isActionLoading(property.propertyId) ? 'Updating...' : 'Renew' }}
+        </button>
+        <button
+          type="button"
+          class="billing-actions__button billing-actions__button--ghost"
+          [disabled]="isActionLoading(property.propertyId) || property.subscriptionStatus === 'SUSPENDED'"
+          (click)="suspend(property)"
+        >
+          Suspend
+        </button>
+        <button
+          type="button"
+          class="billing-actions__button billing-actions__button--ghost"
+          [disabled]="isActionLoading(property.propertyId) || property.subscriptionStatus !== 'SUSPENDED'"
+          (click)="reactivate(property)"
+        >
+          Reactivate
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="billing-ledger">
+    <div class="billing-ledger__head">
+      <span>Invoice</span>
+      <span>Property</span>
+      <span>Status</span>
+      <span>Billing Month</span>
+      <span>Total</span>
+      <span>Outstanding</span>
+      <span>Actions</span>
+    </div>
+    <div class="billing-ledger__row" *ngFor="let invoice of visibleInvoices">
+      <div>
+        <strong>{{ invoice.invoiceNumber }}</strong>
+        <small>{{ invoice.planName }}</small>
+      </div>
+      <span>{{ invoice.propertyName }}</span>
+      <span class="status-chip"
+        [class.status-chip--warning]="invoice.status === 'PARTIAL' || invoice.status === 'PENDING'"
+        [class.status-chip--danger]="invoice.status === 'OVERDUE'"
+      >
+        {{ invoice.status.replace('_', ' ') }}
+      </span>
+      <span>{{ invoice.billingMonth | date: 'MMM yyyy' }}</span>
+      <strong>{{ invoice.totalAmount | currency: 'INR' : 'symbol' : '1.0-0' }}</strong>
+      <strong>{{ invoice.outstandingAmount | currency: 'INR' : 'symbol' : '1.0-0' }}</strong>
+      <div class="billing-actions">
+        <button
+          type="button"
+          class="billing-actions__button billing-actions__button--ghost"
+          [disabled]="invoice.outstandingAmount <= 0"
+          (click)="openPaymentForm(invoice)"
+        >
+          Add Payment
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="billing-page__feedback" *ngIf="isLoading">Loading subscription billing workspace...</div>
+<div class="billing-page__feedback billing-page__feedback--error" *ngIf="!isLoading && errorMessage && ledger.length === 0">
+  {{ errorMessage }}
+</div>

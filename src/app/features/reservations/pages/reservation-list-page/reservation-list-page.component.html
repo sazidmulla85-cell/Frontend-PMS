@@ -1,0 +1,34 @@
+<section class="reservation-page">
+  <div class="reservation-page__heading">
+    <div>
+      <h2>Reservation Data</h2>
+    </div>
+
+    <div class="reservation-page__actions">
+      <button
+        *ngFor="let action of topActions"
+        class="reservation-page__action-btn"
+        type="button"
+        (click)="handleTopAction(action)"
+      >
+        {{ action }}
+      </button>
+    </div>
+  </div>
+
+  <div class="reservation-page__divider"></div>
+
+  <app-reservation-filters
+    [filterOptions]="filterOptions"
+    [filters]="filters"
+    (apply)="applyFilters()"
+    (download)="downloadReservations()"
+  ></app-reservation-filters>
+
+  <app-reservation-table
+    [reservations]="reservations"
+    (viewReservation)="openReservation($event)"
+  ></app-reservation-table>
+
+  <div class="reservation-page__feedback" *ngIf="errorMessage">{{ errorMessage }}</div>
+</section>
